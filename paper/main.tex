@@ -1,0 +1,114 @@
+\pdfoutput=1
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.08in]{geometry}
+\usepackage{microtype,array,booktabs,enumitem,xcolor,ragged2e,longtable,multicol,placeins}
+\usepackage{cite}
+\renewcommand{\citemid}{,\nobreakspace}
+\renewcommand{\citepunct}{,\penalty500\ }
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns,decorations.pathreplacing,calc}
+\usepackage[font=small,labelfont=bf,margin=1.5em,singlelinecheck=false]{caption}
+\setlength{\textfloatsep}{18pt plus 4pt minus 2pt}
+\usepackage[unicode,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\urlstyle{same}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Xw}{X_{\rm win}}
+\newcommand{\Xc}{X_{\rm curv}}
+\newcommand{\nq}{n_{\rm q}}
+\numberwithin{equation}{section}
+\setlist{nosep,leftmargin=1.7em}
+\setlist[enumerate]{label=(\arabic*),leftmargin=*}
+\newcommand{\inlinetoprule}{\toprule[\lightrulewidth]}
+\newcommand{\inlinebottomrule}{\bottomrule[\lightrulewidth]}
+\DeclareTextFontCommand{\texttt}{\ttfamily\upshape}
+\makeatletter
+\newcommand{\cellcite}[2]{{\let\cite@adjust\relax\cite[#1]{#2}}}
+% Start a new page unless #1 of vertical space remains (the construction of the needspace package).
+\newcommand{\needlines}[1]{\par\begingroup\setlength{\dimen@}{#1}\vskip\z@\@plus\dimen@\penalty-100\vskip\z@\@plus-\dimen@\vskip\dimen@\penalty9999\vskip-\dimen@\vskip\z@skip\endgroup}
+\makeatother
+\setcounter{tocdepth}{1}
+\makeatletter
+\newif\if@tocunnumbered
+\newcommand*\tocunnumbered{\global\@tocunnumberedtrue}
+\renewcommand*\l@section[2]{\addvspace{.15em}\@dottedtocline{1}{0pt}{2.4em}{\if@tocunnumbered\hspace*{2.4em}\fi\bfseries #1}{\bfseries #2}\global\@tocunnumberedfalse}
+% Two-column contents on page 1, under a plain bold heading.
+\renewcommand{\tableofcontents}{\par\bigskip\noindent{\normalsize\bfseries\contentsname}\par\nobreak
+  \begingroup\footnotesize\def\@tocrmarg{\@pnumwidth plus 1fil}\hyphenpenalty=10000\exhyphenpenalty=10000
+  \setlength{\columnsep}{1.5em}\setlength{\multicolsep}{4pt plus 2pt}%
+  \renewcommand*\l@section[2]{\@dottedtocline{1}{0pt}{2.2em}{\if@tocunnumbered\hspace*{2.2em}\fi\bfseries ##1}{\bfseries ##2}\global\@tocunnumberedfalse}%
+  \begin{multicols}{2}\@starttoc{toc}\end{multicols}\endgroup}
+\makeatother
+% Float-only pages: floats at the top, separated by two lines, not centred.
+\makeatletter
+\setlength{\@fptop}{0pt}\setlength{\@fpsep}{2\baselineskip}\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+
+\hypersetup{pdftitle={Undecidability of the spectral gap survives every small iid random disorder in three dimensions},pdfauthor={Seth Douglas and Nidhal Mghirbi},pdfsubject={Mathematical physics; 2020 MSC 81Q10, 03D80, 82B44, 82B20},pdfkeywords={spectral gap, undecidability, random disorder, iid perturbations, translation-invariant Hamiltonians, gauge charges, calibration}}
+\title{\vspace{-1cm}\LARGE Undecidability of the spectral gap survives\\ every small iid random disorder in three dimensions\\[.3em]\small Every iid Hermitian disorder law in one fixed ball, point masses included}
+\author{\begin{tabular}{@{}c@{\qquad}c@{}}Seth Douglas & Nidhal Mghirbi\\[-1pt]\small\href{https://orcid.org/0009-0007-4708-3252}{0009-0007-4708-3252} & \small\href{https://orcid.org/0009-0005-6534-1118}{0009-0005-6534-1118}\end{tabular}\\[3pt]\normalsize\href{https://finite.works}{finite.works}}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\input{abstract-text}
+\end{abstract}
+\medskip
+{\small\setlength{\leftskip}{\leftmargini}\setlength{\rightskip}{\leftmargini}
+\noindent The language models Claude Opus 5.5, Claude Fable 5.2, GPT-6.2 Sol and GPT-6.2 Astra assisted with this work; the authors take responsibility for every claim (see ``How this work was done''). Archive and programs: \href{https://doi.org/10.5281/zenodo.25026450}{doi:10.5281/zenodo.25026450}. Theorem~A was first deposited there on \mbox{9~December 2026}.\par
+\smallskip
+\setbox0=\hbox{\textit{2020 MSC}\quad}%
+\noindent\hangindent=\wd0\hangafter=1\hbox to\wd0{\textit{Keywords}\hfil}spectral gap, undecidability, random disorder, iid perturbations, translation-invariant Hamiltonians, gauge charges, calibration\par
+\noindent\hbox to\wd0{\textit{2020 MSC}\hfil}81Q10, 03D80, 82B44, 82B20\par}
+{\small\hypersetup{linkcolor=black}\tableofcontents}
+\clearpage
+\input{introduction}
+\input{statement}
+\input{table}
+\input{addresses}
+\input{mode}
+\input{planes}
+\input{locality}
+\input{calibration}
+\input{spectral}
+\input{constants}
+\input{discussion}
+\input{appendix-tables}
+\input{appendix-verify}
+\input{appendix-imports}
+\input{references}
+\end{document}

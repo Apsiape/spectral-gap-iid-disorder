@@ -1,0 +1,51 @@
+== 1 file digests (SHA-256 of the bytes on disk)
+  repair-program.json          1042458 bytes  98308821c57e12fac08ef92e2ec22118e847563e36ca3be4957278db64c6c65d
+  repair-macros.json             15200 bytes  cebdf7c820d959bdafd07a03c50ffbd070f6e0a969f65e053774c836aa02b434
+  repair-banks.json             178902 bytes  06241c12f39296e88520b9db5f93de3e187461ccd691bf1a30f93e85c9f522b3
+  repair-bounds.json              1522 bytes  d786d9e319d92db904162bf854d68f9f85049159b7f740916c5edf1f94f92fe7
+  printer-program.json            6020 bytes  b7bd63a828c34d4f7cfece6786e50f7c301e21009d87638692fd108b0b80ce45
+  printer-macros.json            19798 bytes  c617c418c3f18ae3be9cbc704268a05af0f87fc890eaf3a4d631ecd16c785231
+  repair-macros-source.txt        6868 bytes  d41e8b836e18afd2d8c0ee6cfa9cf935d6af401f079952f7ea5a16b8f89b1969
+== 2 the job ROM (repair-program.json)
+  jobs 534, numbered instructions 86069, registers 29, edge colours 265 (bridge 1, parent 256, shear 8)
+  job chart     81 rows
+  job reader   112 rows
+  job half     111 rows
+  job hard     241 rows
+  edge jobs: shortest 102 rows, longest 217 rows
+  logical semantics: 1125672 runs (every job, 0 <= n <= 16, 0 <= x, y <= n+1), 40038 accepted, 0 mismatches
+  largest ceil(instructions / (n+x+y)) on these runs: 430 (job p316R at n=1, x=0, y=0: 430 instructions)
+  hard job equals the printer-program.json interpreter at n = i^2, x = y = 0, for 1 <= i <= 63; at most 94 instructions per unit of n there
+  b(i) for 1 <= i <= 4095: 1363 ones; b(i)=1 for i = 1 mod 4; b(i)=0 when the odd part of i is 2 or 3 mod 4; along i = 4^(e+1)(4j+1), e = 0..3, b is nondecreasing in j and reaches 1
+== 3 the macro table (repair-macros.json)
+  procedures 22, numbered rows 387, declared loop headers 34
+  every row decodes; branch targets in range; arguments immutable; every name is a local, a flag or a constant
+  back-edge targets of a depth-first search equal the declared headers in all 22 procedures; every cycle of the row graph passes one of the 34 headers
+  the mode word is read only by walk, at row 5
+  calls: only nest calls itself; longest chain of distinct procedures 9 frames; with the nest recursion (at most 33 further levels) at most 42 frames, below the cap of 128
+  the structured source compiles, by the rules of Appendix A, to the table: 22 of 22 procedures identical
+== 4 the macro machine on small boxes
+  constants: the real small constants, and for the large prime powers proxies with the same prime support, order and divisibility relations (P < G < B < F < 139 FUELBLOCK < RR < SS < Q < MAXFACTOR < QOUT < QM < COLLAR), all larger than every box below
+  primitive contracts (add, minus, mul, quot, exact, divides, sat, capshift, exchange, drain, same): 9162 exhaustive calls on M = 6 and M = 11, 0 violations
+  walk: from every key k at b = 0 it returns to (k, 0) with the value [mode = wanted] after exactly 6k+5 rows; from all 330000 states (every row, site, chosen in 0..5, wanted in {0,1,2,3,7}, mode word, M = 8 and 12) it terminates; longest run 77 rows
+  the one-row successor of a walk role depends on the mode word only at row 5 on the face a = 0: 9 sites for M = 8 and 13 sites for M = 12
+  termination from every state, M = 3: 226096 starts (every procedure, every row, every (a,b) in [0,3]^2, live locals from a malformed-inclusive domain, exhaustive when at most 400 assignments and 400 deterministic draws otherwise, every mode word for walk)
+    outcomes: YES 29237, NO 20515, FAULT 176344, CYCLE 0, RECURSION 0
+    longest run 120638 rows counting the rows of called procedures; deepest frame 37
+== 5 the bank table (repair-banks.json)
+  banks 1347
+  occupation reads in start and endpoint predicates: 2147 (offset 0: 2146, offset 1: 1); most-read family active with 800 reads
+  faces and stops: back/occ 543, front/occ 536, front/star 268
+  the dependency graph is acyclic; longest directed path 6 edges: eq_s1_p1 <- tail_s1_p1 <- returned_s1_p1 <- propose_s1_p1 <- active <- candidate <- count
+  walk banks choice0, choice1, choice2, choice3, all at the back face; the only bank reading their YES occupations is data (front face)
+  equality banks 268, each with two signed stars at the front face and no authorized occupation
+  reader hardware: normals [[1, 0, 0], [1, 1, 1], [1, 2, 2]], hopping direction [0, -1, 1], mass 1, hop 1/256, star 16, face 16, stencil side 33
+  mode pin: axis a, offsets [[0, -1], [1, 1]], coefficient Jmode times digit
+== 6 exact inequalities among the fixed constants
+  K = 768*8192 = 6291456, C = 2^18, R = 33, J = 2R^3 = 71874; P is the product of the 41 master primes (262 bits) and every prime in the tables divides P
+  unit congruences: 2^K, 3^K = 1 mod 257; 257^K, 3^K = 1 mod 8; 257^K, 2^K = 1 mod 9; 7^768, 11^768 = 1 mod 8, 9 and 257
+  word sizes: 257^(16K) < 2^(144K) < 2^(2^32); 139*1009^C < 2^(8+10C) < 2^K; every snap factor is below U = 2^(2^27); 2^(2^30)/U > 7U+8; 128 frames of 64(2^32+2) bits fit in 2^47 bits
+  proposed operation ledger (arithmetic only; the coefficient bounds it proposes are conditional on a coefficient audit): 64+64+96+32+96 = 352; doubled 704 < 1024; sixteen iterations each 11264 < 524288
+  prices: lambda Pi^1500 Sigma < 1 and Pi^1500 > Sigma Pi^1349 (Pi = 2^160 Sigma); the number and total norm of local tests in one box are below 2^(2^(2^52)+17) < Sigma / 2^100
+  bounds manifest (explicit: qubits, gap, window; proposed, conditional on a coefficient audit: radius, curvature majorant): qubits 2^(2^52), radius lambda*2^(-4*Bstar), gap lambda/4096, window lambda/1024, curvature majorant X_524288
+== all checks passed

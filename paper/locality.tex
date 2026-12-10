@@ -1,0 +1,191 @@
+\section{Locality estimates}\label{sec:locality}
+This section restates and proves the finite-volume locality calculus used in Sections~\ref{sec:calibration} and~\ref{sec:spectral}: filtered transport along a general path, local determination, a calculus of anchored shells, truncation of quasi-local interactions, and the dependence of transported quantities on a scalar history. For linear paths $B+uW$ the first two items are \cite[equations~(6.2)--(6.4), Lemmas~6.1 and~6.2]{rgv3}; we need general piecewise differentiable paths, quasi-local generators and history comparisons. The tools are the quasi-adiabatic continuation of Hastings and Wen \cite{hastings,hw}, the exact filter of Osborne \cite{osborne}, the spectral flow of \cite{bmns}, and the Lieb--Robinson bounds of \cite{lr} in the finite-volume form of Nachtergaele, Sims and Young \cite[Theorems~3.1, 3.4, 6.3 and~6.4]{nsy}. No constant below depends on the site dimension.
+
+\paragraph{Conventions.} Work on a subset $\Lambda\subset\Z^3$ (a physical cube) with the sup metric, and write $B_l(x)=\{y\in\Lambda:|y-x|_\infty\le l\}$, which has at most $27(1+l)^3$ sites. An \emph{anchored interaction} is a family $\Phi=(\Phi_{x,l})_{x\in\Lambda,l\ge0}$ with $\supp\Phi_{x,l}\subset B_l(x)$; terms with the same label are summed into one. Its operator is $\sum_{x,l}\Phi_{x,l}$, and its \emph{order-$q$ norm} is
+\[
+ \|\Phi\|_q=\sup_x\sum_l(1+l)^q\|\Phi_{x,l}\| .
+\]
+This one norm is used throughout the paper. A \emph{shell} is one $\Phi_{x,l}$. We say that $\Phi$ has \emph{pointwise order $q$ with constant $K$} if $\|\Phi_{x,l}\|\le K(1+l)^{-q}$ for all $x,l$; then $\|\Phi\|_{q-2}\le2K$, because $\sum_l(1+l)^{-2}\le2$, and conversely every shell satisfies $\|\Phi_{x,l}\|\le(1+l)^{-q}\|\Phi\|_q$. A \emph{finite-range path} on $[0,1]$ is $H(u)=\sum_Zh_Z(u)$, a sum over sets $Z\subset\Lambda$ of diameter at most $R_0\ge1$, each $h_Z(u)$ supported in $Z$ and a combination of finitely many fixed operators with bounded, piecewise continuously differentiable scalar coefficients. Its \emph{weight} is
+\[
+ A=\sup_{u,y}\sum_{Z\ni y}|Z|\,\|h_Z(u)\| ,
+\]
+in which every term carries the size of its own support. We write $\dot H(u)=\sum_xw_x(u)$ with $\supp w_x(u)\subset B_{R_0}(x)$, and call $J=\sup_{x,u}\|w_x(u)\|$ the \emph{strength} of the velocity. An operator is \emph{initially local at $x$} if it is supported in $B_{r_O}(x)$ for a fixed radius $r_O$. All our paths are finite-range with $R_0\le33$ except where Lemma~\ref{lem:quasilocal} is invoked.
+
+\paragraph{Orders.} Each estimate below holds for every order for which the filter supplies the stated number of time moments, and each lemma states how many it consumes. In Sections~\ref{sec:calibration} and~\ref{sec:spectral}, ``for every $s$'' and constants $C_s$ refer to such orders. Lemma~\ref{lem:majorants} shows that one fixed finite number of moments covers every use; the largest terminal order needed there is $s=128$.
+
+\subsection{Filters and transport}
+Let $\nu>0$ and let $\phi$ be a real even function with $0\le\phi\le1$, $\phi=1$ on $[-\nu/2,\nu/2]$ and $\phi=0$ outside $(-\nu,\nu)$, and with an inverse transform $\check\phi$, $\phi(\omega)=\int\check\phi(t)e^{i\omega t}dt$, such that $\check\phi$ and the kernel $g$ below are integrable with the absolute moments used later (Lemma~\ref{lem:filter} supplies them). For a Hamiltonian $H$ and an operator $O$ put
+\begin{equation}\label{eq:filters}
+ \cL_H(O)=\int\check\phi(t)\,e^{itH}Oe^{-itH}dt,\qquad
+ \cG_H(O)=\int g(t)\,e^{itH}Oe^{-itH}dt,
+\end{equation}
+where $g(t)=\int_t^\infty\check\phi(s)ds$ for $t>0$ and $g(t)=-\int_{-\infty}^t\check\phi(s)ds$ for $t<0$. In an eigenbasis of $H$, with $\omega=E_m-E_n$, these multiply the matrix element $O_{mn}$ by $\phi(\omega)$ and by $i(1-\phi(\omega))/\omega$ (zero at $\omega=0$): indeed $g'=-\check\phi+\delta_0$ in the sense of distributions, since $g$ jumps by $\int\check\phi=1$ at $0$, so $-i\omega\hat g=1-\phi$. Both operations preserve Hermiticity.
+
+\begin{lemma}[Filtered transport]\label{lem:filters}
+Let $H(u)$ be a finite-range path and let
+\[
+ U'(u)=i\sum_x\cG_{H(u)}(w_x(u))\,U(u),\qquad U(0)=I.
+\]
+Then
+\begin{equation}\label{eq:transport}
+ \bigl(U^*HU\bigr)'=\sum_xX_x,\qquad X_x=U^*\cL_H(w_x)U ,
+\end{equation}
+with no hypothesis on the spectrum. If, for $u$ in an interval, $P(u)$ is the spectral projection of $H(u)$ onto a continuously chosen set of eigenvalues separated from the rest of the spectrum by more than $\nu$ at every $u$ of the interval, then $U(u)^*P(u)U(u)$ is constant on that interval, and every $X_x$ commutes with it; with $U(u_0)=I$ this reads $P(u)=U(u)P(u_0)U(u)^*$.
+\end{lemma}
+\begin{proof}
+With $G=\sum_x\cG_H(w_x)$, $(U^*HU)'=U^*(\dot H+i[H,G])U$. In the eigenbasis, $i[H,G]_{mn}=i\omega\cdot i(1-\phi(\omega))\omega^{-1}\dot H_{mn}=-(1-\phi(\omega))\dot H_{mn}$, so $\dot H+i[H,G]$ has multiplier $\phi$, which is~\eqref{eq:transport}; this identity needs no selected patch. Across a separation larger than $\nu$, $\phi=0$ and the generator multiplier is $i/\omega$; differentiating the continuously chosen spectral projection in an eigenbasis, or its resolvent contour integral at internal degeneracies, gives $P'=i[G,P]$, hence $(U^*PU)'=U^*(P'-i[G,P])U=0$. Crossings of eigenvalues inside the selected set do not change the projection. Each $\cL_H(w_x)$ has no matrix elements across the separation, so it commutes with $P(u)$, and $X_x$ commutes with $U^*PU$. This is the computation of \cite[proof of Lemma~6.1]{rgv3} with $\dot H(u)$ in place of $W$.
+\end{proof}
+
+\begin{lemma}[An explicit filter]\label{lem:filter}
+Let $\nu=2^{-20}$ and let $L_f\ge2$ be an integer (Lemma~\ref{lem:majorants} fixes it). Let $\phi$ be the convolution of the indicator of $[-3\nu/4,3\nu/4]$ with $L_f$ uniform probability densities on $[-\nu/(8L_f),\nu/(8L_f)]$. Then $\phi$ satisfies the hypotheses above,
+\[
+ \check\phi(t)=\frac{\sin(3\nu t/4)}{\pi t}\operatorname{sinc}\Bigl(\frac{\nu t}{8L_f}\Bigr)^{L_f}\quad\text{with }\operatorname{sinc}z=\sin z/z,
+\]
+and
+\begin{align*}
+ \int(1+|t|)^m|\check\phi(t)|\,dt&\le\Bigl(\frac{17L_f}{\nu}\Bigr)^{m+1}&&(0\le m\le L_f-1),\\
+ \int(1+|t|)^m|g(t)|\,dt&\le2\Bigl(\frac{17L_f}{\nu}\Bigr)^{m+2}&&(0\le m\le L_f-2).
+\end{align*}
+\end{lemma}
+\begin{proof}
+The convolution of $L_f$ densities is supported in $[-\nu/8,\nu/8]$, so $\phi=1$ on $[-5\nu/8,5\nu/8]$ and $\phi=0$ outside $(-7\nu/8,7\nu/8)$. The inverse transform of an indicator of $[-c,c]$ is $\sin(ct)/(\pi t)$ and that of a uniform density on $[-b,b]$ is $\operatorname{sinc}(bt)/(2\pi)$; convolution becomes a product times $2\pi$. Put $T=8L_f/\nu\ge1$. For $|t|\le T$, $|\check\phi|\le3\nu/(4\pi)<\nu$; for $|t|>T$, $|\check\phi(t)|\le(\pi|t|)^{-1}(T/|t|)^{L_f}$. For $m\le L_f-1$ the exponent $m-1-L_f$ is at most $-2$, so $\int_T^\infty t^{m-1-L_f}dt=T^{m-L_f}/(L_f-m)\le T^{m-L_f}$. Hence, using $1+|t|\le2|t|$ for $|t|>T$ and $\nu T=8L_f$,
+\begin{align*}
+ \int(1+|t|)^m|\check\phi|\,dt&\le2\nu T(1+T)^m+\frac{2^{m+1}}\pi T^{L_f}\int_T^\infty t^{m-1-L_f}dt\\
+ &\le(16L_f+2)(2T)^m\le\Bigl(\frac{17L_f}\nu\Bigr)^{m+1},
+\end{align*}
+the last step because $16L_f+2\le17L_f\le17L_f/\nu$. Finally
+\[
+ |g(t)|\le\int_{|s|\ge|t|}|\check\phi(s)|ds,\qquad\int(1+|t|)^m|g(t)|dt\le\int|\check\phi(s)|\,2(1+|s|)^{m+1}ds,
+\]
+the second by exchanging the integrals; this is the first bound at order $m+1\le L_f-1$.
+\end{proof}
+
+\subsection{Lieb--Robinson bounds and local determination}
+For a finite-range Hamiltonian $H$ with diameter bound $R_0$ and weight $A$, and operators $O$ on $X$ and $D$ on $Y$ with $X\cap Y=\emptyset$,
+\begin{equation}\label{eq:lr}
+ \bigl\|[e^{itH}Oe^{-itH},D]\bigr\|\le2\|O\|\|D\|\,|X|\,e^{2eA|t|-\dist(X,Y)/R_0}.
+\end{equation}
+This is the Lieb--Robinson bound \cite{lr} in the form of the connected-chain iteration in the proof of \cite[Theorem~3.1]{nsy}. That iteration gives
+\[
+ \bigl\|[e^{itH}Oe^{-itH},D]\bigr\|\le2\|O\|\|D\|\sum_{x\in X,\,y\in Y}\ \sum_{n\ge1}\frac{(2|t|)^n}{n!}(\mathsf M^n)_{xy}
+\]
+for the matrix $\mathsf M_{yz}=\sum_{Z\ni y,z}\|h_Z\|$ on sites, whose row sums are at most $A$. Since $\dist(y,z)\le R_0$ whenever $\mathsf M_{yz}\ne0$, the weighted matrix $\mathsf M_{yz}e^{\dist(y,z)/R_0}$ has row sums at most $eA$, and the triangle inequality gives $(\mathsf M^n)_{xy}\le e^{-\dist(x,y)/R_0}(\tilde{\mathsf M}^n)_{xy}$ with $\sum_y(\tilde{\mathsf M}^n)_{xy}\le(eA)^n$. Summing over $n$ gives~\eqref{eq:lr}. Comparing $e^{itH}Oe^{-itH}$ with the dynamics of a restricted list of terms, by one Duhamel integral over the omitted terms that meet the support of the restricted evolution, costs the time integral of~\eqref{eq:lr} summed over those terms \cite[Theorem~3.4]{nsy}. No bound on the total norm of the terms in the volume is used.
+
+\begin{lemma}[Local determination]\label{lem:localdet}
+Let $H(u)$ be a finite-range path with diameter bound $R_0$, weight $A$ and velocity of strength $J\le J_{\max}$, and let $X_x$ be as in~\eqref{eq:transport}. For a radius $l$ let $X_x[l]$ be obtained by retaining, in both filters and in the parameter flow, only the terms whose support lies in the clipped ball $B_l(x)$, and for an operator $O_x$ initially local at $x$ let $(U^*O_xU)[l]$ be its transport by the flow so cropped. Let $q\ge1$, and suppose that both time kernels $\check\phi$ and $g$ have finite absolute moments through order $q+64$. Then there is $C_q$, depending only on $q$, $R_0$, $A$, $J_{\max}$, $r_O$ and these moments, such that for all $l\ge r_O$
+\begin{align*}
+ &\|X_x-X_x[l]\|+\|X_x[l]-X_x[l-1]\|\le C_qJ(1+l)^{-q},\\
+ &\bigl\|U^*O_xU-(U^*O_xU)[l]\bigr\|\le C_qJ\|O_x\|(1+l)^{-q},\qquad \|U^*O_xU-O_x\|\le C_qJ\|O_x\|,
+\end{align*}
+uniformly in $u$, in the volume and in the spectrum. The initial shell contains the whole initial support, $B_{R_0}(x)$ for a velocity term and $B_{r_O}(x)$ for an observable, and crop radii below it are assigned to it; no fictitious smaller shells are subtracted. \looseness=-1 If two paths have identical term lists in $B_l(x)$ up to a translation, with the same grouping of the velocity into anchored terms, their $X_x[l]$, and the cropped transports of the translated observables, coincide up to the same translation.
+\end{lemma}
+\begin{proof}
+\emph{Physical crops.} Let $w$ be supported in $B_{R_0}(x)$, let $H$ be the instantaneous Hamiltonian and $H_l$ the sum of its terms with support in $B_l(x)$, and write $\tau_t$, $\tau^l_t$ for the two Heisenberg evolutions. By Duhamel, $\|\tau_t(w)-\tau^l_t(w)\|\le\int_0^{|t|}\|[H-H_l,\tau^l_{t'}(w)]\|dt'$. Since $\tau^l_{t'}(w)$ is supported in $B_l(x)$, only omitted terms meeting $B_l(x)$ contribute; their supports have diameter at most $R_0$, so they meet the boundary layer $\{y:l-R_0<|y-x|\le l\}$ and lie at distance at least $l-3R_0\ge l/2$ from $B_{R_0}(x)$ for $l\ge6R_0$. The norm sum of the terms meeting a site is at most $A$ and the layer has at most $C(1+l)^2$ sites, so~\eqref{eq:lr} applied to $\tau^l_{t'}$ gives
+\[
+ \|\tau_t(w)-\tau^l_t(w)\|\le C\|w\|(1+l)^3|t|\,e^{2eA|t|-l/(2R_0)} .
+\]
+Split the filter integral at $T_l=l/[32e(1+A)(1+R_0)]$. For $|t|\le T_l$ the exponent is at most $-7l/(16R_0)$, so this part is bounded by $C_m\|w\|(1+l)^{-m}$ for every $m$. For $|t|>T_l$ use $\|\tau_t(w)-\tau^l_t(w)\|\le2\|w\|$ and the $m$th absolute moment of the kernel, which gives $C_m\|w\|(1+l)^{-m}$. Hence the low-pass and generator filters of $w$ computed with $H$ and with $H_l$ differ by at most $C_m\|w\|(1+l)^{-m}$, for every $m$ up to the available moments. The same bound holds for every further restriction of the term list that keeps all terms contained in $B_l(x)$, and for the clipped balls of the cube. Write $\cG_H[j](w_y)$ for the generator filter of $w_y$ computed with the terms of $H$ supported in $B_j(y)$. Telescoping, $\cG_H[j](w_y)-\cG_H[j-1](w_y)$ is a shell of radius $j$ about $y$ of norm at most $C_mJ(1+j)^{-m}$, so the parameter generator $G=\sum_y\cG_H(w_y)$ is an anchored interaction of pointwise order $m$ with constant $C_mJ$.
+
+\emph{Parameter flows.} Let $\alpha_u(A)=U(u)^*AU(u)$, let $\alpha^l$ be the transport by the cropped flow, generated by $G_l$, and let $\alpha^l_{v\to u}$ be the cropped transport from $v$ to $u$. For an operator $A$ supported in $B_{\lfloor l/8\rfloor}(x)$, differentiating $v\mapsto\alpha_v(\alpha^l_{v\to u}(A))$ gives
+\[
+ \alpha_u(A)-\alpha^l_u(A)=\int_0^u\alpha_v\bigl(i[\alpha^l_{v\to u}(A),\,G(v)-G_l(v)]\bigr)dv .
+\]
+The operator $Y(v)=\alpha^l_{v\to u}(A)$ is supported in $B_l(x)$. Decompose $G-G_l$ by centres $y$ and, for each centre, into shells; three estimates bound $\sum_y\|[Y(v),G_y(v)-G_{l,y}(v)]\|$.
+\begin{itemize}
+\item Centres with $|y-x|\le l/2$: the instantaneous lists of $H$ and $H_l$ agree on $B_{\lfloor l/4\rfloor}(y)\subset B_l(x)$, so two applications of the physical crop bound at radius $l/4$ give ${\|G_y-G_{l,y}\|}\le{C_mJ(1+l)^{-m}}$. There are at most $C(1+l)^3$ such centres, so their sum is at most $C_mJ\|A\|(1+l)^{3-m}$.
+\item Centres at distance $s=|y-x|\ge l/2$, shells of radius $j\ge s/4$: their absolute norm sum, for $G$ and $G_l$ together, is at most $C_mJ\sum_{s\ge l/2}(1+s)^2\sum_{j\ge s/4}(1+j)^{-m}\le C_mJ(1+l)^{4-m}$, and each costs twice its norm times $\|A\|$.
+\item Centres at distance $s\ge l/2$, shells of radius $j<s/4$: every pair of a site of $\supp A$ and a site of the shell is at distance at least $s-l/8-j\ge s/2$. Lemma~\ref{lem:shells}(c) with $p=q+12$, applied to the propagation of $A$ by the cropped flow, bounds the commutator by $C\|A\|\|G_{y,j}\|(e^{C_p\gamma}-1)(1+l)^3(1+j)^3(1+s/2)^{-p}$, where $\gamma=\sup_v\|G_l(v)\|_{p+5}\le CJ$ is finite because the generator has pointwise order $m>p+6$. Summing over shells of $G$ and of $G_l$ gives at most
+\[
+ C\|A\|\,J(1+l)^3\sum_{s\ge l/2}(1+s)^{2-p}\sum_{j<s/4}(1+j)^{3-m}\le C\|A\|\,J(1+l)^{6-p}.
+\]
+\end{itemize}
+With $m=q+64$ and $p=q+12$ the three bounds give $\|\alpha_u(A)-\alpha^l_u(A)\|\le C_q\|A\|J(1+l)^{-q-6}$. If the input is itself a sum of localized shells, split it at radius $l/8$, bound the discarded shells by their own norm sum, and apply the estimate to each retained shell, using $\sum_{a\in\supp A_j}1\le27(1+j)^3$ for the support weight.
+
+\emph{Conclusion.} Let $A_l$ be the instantaneous low-pass filter of $w_x$ computed with the terms in $B_{\lfloor l/8\rfloor}(x)$. Then
+\[
+ X_x-X_x[l]=\alpha_u\bigl(\cL_H(w_x)-A_l\bigr)+\bigl(\alpha_u(A_l)-\alpha^l_u(A_l)\bigr)+\alpha^l_u\bigl(A_l-\cL_{H_l}(w_x)\bigr).
+\]
+The outer terms are physical crop errors, at most $C_mJ(1+l)^{-m}$, and the middle term is at most $C_qJ\|A_l\|(1+l)^{-q-6}$ with $\|A_l\|\le\|\check\phi\|_1J$. Since $J\le J_{\max}$, this is the first bound; the bound for consecutive differences follows by the triangle inequality, since $(1+l-1)^{-q}\le2^q(1+l)^{-q}$. For a transported observable only the middle term occurs, with $A=O_x$, once $l\ge8r_O$; for $r_O\le l<8r_O$ the bound follows from the full-change bound below with a larger $C_q$. The full change is $\|\alpha_u(O_x)-O_x\|\le\int_0^u\|[O_x,G(v)]\|dv$; at radius $j$ at most $27(1+r_O+j)^3$ centres have shells meeting $\supp O_x$, and the shells have pointwise order $m$ with constant $C_mJ$, which gives $C_qJ\|O_x\|$. The factor $J$ survives in every term. The proof uses bounded, piecewise continuous velocities and integrates in parameter time on each piece. Translation of the retained lists intertwines their finite matrices, their filters and the solutions of the parameter equations, which gives the last assertion: the cropped velocity and the cropped transport of an initially local observable are determined by the retained lists. \looseness=-1 For the linear path $B+uW$ this is the statement of \cite[Lemma~6.2]{rgv3}, whose order condition differs; the present lemma does not use it.
+\end{proof}
+
+\subsection{A calculus of anchored shells}
+\begin{lemma}[Shell calculus]\label{lem:shells}
+Let $\Phi,\Psi$ be anchored interactions and $q\ge0$.
+\begin{enumerate}[label=(\alph*)]
+\item The commutator $[\Phi,\Psi]$, anchored at the centres of $\Phi$ with radius $2(l+j)$ for shells of radii $l,j$, satisfies $\|[\Phi,\Psi]\|_q\le108\cdot2^q\|\Phi\|_{q+3}\|\Psi\|_{q+5}$.
+\item For $p\ge0$ and $m\ge p+5$, every pair of sites $y_1,y_2$ satisfies $\sum_{x,l:\,y_1,y_2\in B_l(x)}\|\Phi_{x,l}\|\le54\,\|\Phi\|_m(1+|y_1-y_2|/2)^{-p}$.
+\item Let $p\ge5$, and let $\Gamma(u)$, $0\le u\le1$, be a family of anchored Hermitian generators with $\|\Gamma(u)\|_{m}\le\gamma$, $m\ge p+5$, and $V'=i\Gamma V$, $V(0)=I$. For an operator $O$ on a set $X$ and $D$ on $Y$, $\|[V^*OV,D]\|\le2\|O\|\|D\|\bigl(e^{C_p\gamma}-1\bigr)\sum_{a\in X,b\in Y}(1+|a-b|)^{-p}$ when $X\cap Y=\emptyset$. Consequently $V^*\Phi V$, re-expanded in shells about the centres of $\Phi$, satisfies $\|V^*\Phi V\|_{q}\le C_{q}e^{C_q\gamma}\|\Phi\|_{q+8}$ when $m\ge q+16$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Shells $\Phi_{x,l}$ and $\Psi_{y,j}$ commute unless $|x-y|\le l+j$, there are at most $27(1+l+j)^3\le27(1+l)^3(1+j)^3$ such $y$, the commutator has norm at most $2\|\Phi_{x,l}\|\|\Psi_{y,j}\|$ and support in $B_{l+2j}(x)\subset B_{2(l+j)}(x)$. Using $1+2(l+j)\le2(1+l)(1+j)$, $\sup_y\|\Psi_{y,j}\|\le(1+j)^{-q-5}\|\Psi\|_{q+5}$ and $\sum_j(1+j)^{-2}\le2$ gives the bound.
+(b) A shell containing both sites has $l\ge|y_1-y_2|/2$ and its centre within $l$ of $y_1$, so the sum is at most $\sum_{l\ge|y_1-y_2|/2}27(1+l)^3(1+l)^{-m}\|\Phi\|_m$.
+(c) Put $F(r)=(1+r)^{-p}$ on $\Z^3$, so that $\sum_zF(|y-z|)F(|z-w|)\le2^{p+1}\|F\|_1F(|y-w|)$ with $\|F\|_1\le200$ for $p\ge5$, by splitting the sum where one displacement exceeds half the total. (For $p\le3$ the lattice sum of $F$ diverges and the convolution argument fails; we require $p\ge5$, for which $\|F\|_1\le200$, and every use below has $p=q+12$, or $p=q+11$ in the re-expansion.) By~(b), the generator's pair sums are at most $54\cdot2^p\gamma F$. The parameter-time version of the chain expansion behind~\eqref{eq:lr} \cite[Theorem~3.1]{nsy} gives the commutator bound with $C_p=2\cdot54\cdot2^{2p+1}\|F\|_1$. For the shell expansion of $V^*\Phi_{x,l}V$, compare it with its normalized partial trace onto $B_{l+r}(x)$: the difference is bounded by the commutator with unitaries outside, which by the bound just proved is at most $C\|\Phi_{x,l}\|(1+l)^3e^{C\gamma}(1+r)^{3-p}$. Successive differences in $r$ are shells of radius $l+r$, and summing with weight $(1+l+r)^q$ gives the order-$q$ norm.
+\end{proof}
+
+\begin{lemma}[Quasi-local truncation]\label{lem:quasilocal}
+The following hold.
+\begin{enumerate}
+\item Let the instantaneous Hamiltonians $h(u)$ and the velocity $\dot H(u)$ be anchored interactions instead of finite-range lists, with bounded, piecewise continuously differentiable coefficients, and let $q\ge1$. If $\sup_u\|h(u)\|_{12(q+100)}$ and $\sup_u\|\dot H(u)\|_{12(q+100)}$ are finite and both time kernels have finite absolute moments through order $4(q+100)$, then the conclusions of Lemma~\ref{lem:localdet} hold with output pointwise order $q$, where $X_x[l]$ retains the terms whose support lies in $B_l(x)$. The constants depend on $q$, on those shell norms and on the moments. For an output that is used again as a shell list of order $q'$, take $q=q'+2$.
+\item Let $\Gamma(u)$ be anchored Hermitian generators with $\sup_u\|\Gamma(u)\|_m\le\gamma$, $m\ge5$, all of whose centres lie at distance at least $\Delta$ from the support of an operator $O$, and let $V'=i\Gamma V$, $V(0)=I$. Then
+\[
+ \|V^*OV-O\|\le54\,|\supp O|\,\|O\|\,\gamma\sum_{j\ge\Delta}(1+j)^{3-m}.
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) \emph{Instantaneous crops.} Fix $x$, a radius $l$ and an intermediate order $b$, and let $m\ge3b+20$ be the available input order. Write $h=\sum_{z,j}h_{z,j}$ and let $h^{(l)}$ be the sum of the shells of radius $j\le l^{1/3}$ whose support lies in $B_l(x)$; these terms have diameter at most $2l^{1/3}$. Their weight is bounded independently of $l$:
+\[
+ \sup_y\sum_{z,j:\ y\in B_j(z)}|B_j(z)|\,\|h_{z,j}\|\le27^2\|h\|_m\sum_{j\ge0}(1+j)^{6-m},
+\]
+since for fixed $y$ and $j$ at most $27(1+j)^3$ centres $z$ have $y\in B_j(z)$, $|B_j(z)|\le27(1+j)^3$ and $\|h_{z,j}\|\le(1+j)^{-m}\|h\|_m$. This uses the support size of each term separately; a common ball of radius $2l^{1/3}$ for all short terms would not give a bound uniform in $l$. Let $O$ be given in shells about $x$ and cut it at radius $l/8$. If $O$ is given by its summed shell norm at the one anchor $x$, the discarded shells have norm sum at most $(1+l/8)^{-m}\|O\|_m$, the minimum weight in the tail; if only a pointwise shell bound $\|O_{x,j}\|\le J_O(1+j)^{-m}$ is given, the valid bound is $C_mJ_O(1+l)^{1-m}$, and the extra power is in general necessary. We use the weaker bound $C_m(1+l)^{1-m}$ times the shell norm throughout, which covers both conventions; since $m\ge3b+20$ it is at most $C(1+l)^{-b-2}$. For the retained part $O'$, supported in $B_{\lfloor l/8\rfloor}(x)$, compare its evolution under $h$ with that under $h^{(l)}$ by Duhamel; only terms of $h-h^{(l)}$ meeting $B_l(x)$ contribute.
+\begin{itemize}
+\item Long terms, of radius $j>l^{1/3}$, meeting $B_l(x)$ have centres within $l+j$ of $x$, so their norm sum is at most $27\|h\|_m\sum_{j>l^{1/3}}(1+l+j)^3(1+j)^{-m}\le C\|h\|_m(1+l)^{3+(4-m)/3}$, using $(1+l+j)^3\le(1+l)^3(1+j)^3$. For $|t|\le l^{1/3}$ their integrated cost is at most $2|t|\|O'\|$ times this sum, hence at most $C\|O\|\|h\|_m(1+l)^{3+(5-m)/3}\le C\|O\|\|h\|_m(1+l)^{-b-2}$.
+\item Short terms not contained in $B_l(x)$ but meeting it lie within $2l^{1/3}$ of the boundary of the ball, hence at distance at least $l/2$ from $B_{\lfloor l/8\rfloor}(x)$ for large $l$. By~\eqref{eq:lr} for $h^{(l)}$, with diameter bound $2l^{1/3}$ and the weight just bounded, their contribution for $|t|\le l^{1/3}$ is at most a polynomial in $1+l$ times $\|O\|\exp(Cl^{1/3}-l^{2/3}/4)$, which is below every inverse power of $1+l$.
+\item For $|t|>l^{1/3}$ use $2\|O\|$ and the time moment of order $3b+3$, which gives $C\|O\|(1+l)^{-b-1}$.
+\end{itemize}
+So the filters computed with $h$ and with $h^{(l)}$ differ by at most $C_b\|O\|_m(1+l)^{-b-1}$. The long-term estimate applies to every further restriction of the list that contains $h^{(l)}$, and adding back the long terms contained in $B_l(x)$ changes the cropped filter by at most the same bound; so the approximant may use the complete list of terms contained in $B_l(x)$.
+
+\emph{Generators and transport.} Telescoping these instantaneous crops at each anchor of the velocity, whose shells are first cut at radius $l/8$ in the same way, gives a generator of pointwise order $b$ with constant $C_b$, exactly as in the proof of Lemma~\ref{lem:localdet}. Apply the three parameter estimates of that proof with $b=q+64$: in the first, use the comparison just proved for the lists contained in $B_{\lfloor l/4\rfloor}(y)$; in the second and third, use the shell bounds of the two generators; every input cutoff costs its own shell norm. The required orders $3b+20=3q+212$ and $3b+3=3q+195$ are below $12(q+100)$ and $4(q+100)$. The identity~\eqref{eq:transport} is a finite-volume spectral identity and needs no range hypothesis. This proves~(1); it is used for the quasi-local auxiliary path in the proof of Lemma~\ref{lem:strict}.
+
+(2) Differentiating, $\|(V^*OV)'\|\le\|[O,\Gamma(u)]\|\le2\|O\|\sum\|\Gamma_{y,j}(u)\|$, the sum over the shells whose support meets $\supp O$. Such a shell has radius $j\ge\Delta$, at most $|\supp O|\cdot27(1+j)^3$ centres $y$ give a ball $B_j(y)$ meeting $\supp O$, and $\|\Gamma_{y,j}\|\le(1+j)^{-m}\gamma$. Integrating over $u\in[0,1]$ gives the bound. For a probe given in shells, first discard its shells of radius at least half the separation and bound them by their norm sum.
+\end{proof}
+
+\subsection{Dependence on a scalar history}
+\begin{lemma}[History dependence]\label{lem:history}
+Let finitely many fixed finite-range lists have coefficients depending linearly on scalar histories, piecewise $C^1$ on $[0,1]$ with values and speeds in a fixed bounded set, on one fixed disorder realization. Let $a$ and $\tilde a$ be two such histories, with arbitrary initial values, and $U$, $\tilde U$ the propagators of~\eqref{eq:transport}, both starting at $I$. \looseness=-1 Let $b$ be an order for which the filter supplies $b+8$ moments, beyond those of Lemmas~\ref{lem:localdet} and~\ref{lem:shells} at the orders used.
+\begin{enumerate}
+\item For a fixed anchor $x$, $X_x-\tilde X_x$ is a list of shells about $x$ of order-$b$ norm at most
+\[
+ C_b\Bigl(|a(u)-\tilde a(u)|+|\dot a(u)-\dot{\tilde a}(u)|+\int_0^u\bigl(|a-\tilde a|+|\dot a-\dot{\tilde a}|\bigr)\Bigr).
+\]
+\item For an operator $O$ initially local at $x$, $U^*OU-\tilde U^*O\tilde U$ is a list of shells about $x$ of order-$b$ norm at most $C_b\|O\|\int_0^u(|a-\tilde a|+|\dot a-\dot{\tilde a}|)$.
+\item If $\dot a=\dot{\tilde a}$, $a-\tilde a\equiv\delta$ is constant and the velocity has strength at most $C\epsilon$, then the norm in~(1) is at most $C_b|\delta|\epsilon$.
+\end{enumerate}
+No spectral gap is used.
+\end{lemma}
+\begin{proof}
+\emph{Physical insertion.} At a fixed parameter $u$ put
+\[
+ H_\theta=H_{\tilde a(u)}+\theta D,\quad\theta\in[0,1],\qquad D=H_{a(u)}-H_{\tilde a(u)}=\sum_yD_y ,
+\]
+a finite-range list with $\|D_y\|\le C|a(u)-\tilde a(u)|$. For ${\tau^\theta_t(O)=e^{itH_\theta}Oe^{-itH_\theta}}$,
+\[
+ \partial_\theta\tau^\theta_t(O)=i\int_0^t\tau^\theta_{t-t'}\bigl([D,\tau^\theta_{t'}(O)]\bigr)\,dt' ,
+\]
+a signed integral for negative $t$. In the sum over $y$, the at most $C(1+|t'|)^3$ centres within distance $C_0(1+|t'|)$ of $\supp O$ cost at most $2\|O\|\|D_y\|$ each; for the others,~\eqref{eq:lr} with $C_0>4eAR_0+4R_0$ leaves an exponential factor whose sum over centres is bounded independently of the volume. Hence $\|\partial_\theta\tau^\theta_t(O)\|\le C\|O\||a(u)-\tilde a(u)|(1+|t|)^4$. Integrating against the kernels, which costs four moments, bounds the difference of the two filters of a fixed operator. With the velocity in place of $O$, and the linearity of the filters in $w_x$, the instantaneous filtered difference is at most $C(\|w_x-\tilde w_x\|+\sup\|\tilde w_x\|\,|a-\tilde a|)\le C(|\dot a(u)-\dot{\tilde a}(u)|+|a(u)-\tilde a(u)|)$.
+
+\emph{Localization.} To expand this difference in shells about the anchor, compare the inserted expression with its version computed from the terms in $B_l(x)$ and take consecutive differences in $l$. Split the time integral at a small fixed multiple of $l$. For short times, the terms $D_y$ with $y$ outside $B_{l/2}(x)$ cost a polynomial in $1+l$ times $e^{-cl}$, by~\eqref{eq:lr} applied to the inner commutator. For $y$ inside, compare the inner evolutions by the boundary Duhamel integral of Section~\ref{sec:locality}; the integrand with the inner evolution restricted to $B_{3l/4}(x)$ is supported there and differs from the unrestricted one by an exponentially small amount; its outer evolution is at distance at least $l/4-O(R_0)$ from the omitted boundary terms, and~\eqref{eq:lr} applies, with its support factor $O((1+l)^3)$. The two times have total length at most $2|t|$, every term keeps its factor $\|D_y\|$, and the sums over the near centres and over the boundary terms are polynomial in $1+l$. For long times the global bound $C\|O\||a-\tilde a|(1+|t|)^4$ holds for the full and the cropped integrals, and the moments of order $b+8$ give the order-$b$ shell norm. For the derivative of a single filter in one finite-range direction the inserted bound is linear in the strength of that direction; this form is used in the proof of Lemma~\ref{lem:recovery}.
+
+\emph{Parameter insertion.} Let $G$ and $\tilde G$ be the two parameter generators, $G_\theta=\tilde G+\theta(G-\tilde G)$, and $U_\theta(u,v)$ the propagator of $G_\theta$ from $v$ to $u$. For a fixed probe $A$,
+\[
+ \partial_\theta\bigl(U_\theta(u,0)^*AU_\theta(u,0)\bigr)=\int_0^uU_\theta(v,0)^*\,i\bigl[U_\theta(u,v)^*AU_\theta(u,v),\,G(v)-\tilde G(v)\bigr]\,U_\theta(v,0)\,dv .
+\]
+By the physical insertion, $G(v)-\tilde G(v)$ is an anchored interaction whose shell norms are at most $C(|a(v)-\tilde a(v)|+|\dot a(v)-\dot{\tilde a}(v)|)$ in every order supplied by the moments. For a probe given in shells about $x$, Lemma~\ref{lem:shells}(c) bounds the transport from $v$ to $u$, Lemma~\ref{lem:shells}(a) the commutator, with the anchors of the probe retained, and Lemma~\ref{lem:shells}(c) the transport from $v$ to $0$; these are bounded maps from a sufficiently high input order to the requested output order. Integrating over $v$ and $\theta$ gives~(2), and for a probe given in shells, the same bound with the initial shell norm of the probe in place of $\|O\|$. For~(1) write
+\[
+ X_x-\tilde X_x=\alpha_u\bigl(\cL_H(w_x)-\cL_{\tilde H}(\tilde w_x)\bigr)+(\alpha_u-\tilde\alpha_u)\bigl(\cL_{\tilde H}(\tilde w_x)\bigr),
+\]
+with $\alpha_u$, $\tilde\alpha_u$ the two transports: the first term is the instantaneous difference, conjugated by one unitary, and the second is the fixed-probe difference applied to the common input. For~(3), the physical insertion with $D$ of strength $|\delta|$ bounds the instantaneous difference by $C|\delta|\epsilon$, since the common velocity has strength $C\epsilon$; the generator difference carries the same product, and the common input has strength $C\epsilon$, so the second term is at most $C|\delta|\epsilon^2$. This holds even when $|\delta|$ is much smaller than the crop errors of either path, because the difference is estimated directly.
+\end{proof}
+
+The constants of Lemmas~\ref{lem:localdet}--\ref{lem:history} are finite and depend only on the orders, the range, the weight, the strength bounds and the filter moments; no constant depends on the site dimension. Each lemma consumes a fixed number of moments: $q+64$ in Lemma~\ref{lem:localdet}, input order $12(q+100)$ and $4(q+100)$ moments in Lemma~\ref{lem:quasilocal}, and $b+8$ beyond those in Lemma~\ref{lem:history}; Lemma~\ref{lem:shells} loses the stated fixed numbers of orders. \looseness=-1 Lemma~\ref{lem:majorants} collects these requirements and fixes the number $L_f$ of factors of the filter so that every use below has the moments it needs.

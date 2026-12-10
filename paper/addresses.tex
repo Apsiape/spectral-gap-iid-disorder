@@ -1,0 +1,234 @@
+\section{Self-printed addresses and the hard data fraction}\label{sec:addresses}
+The banks of Table~\ref{tab:banks} compute, on every cube, a set of ports with three integer coordinates, an expanding comparison graph on them, and a data bit at each. This section proves what they compute. Throughout, $M$ is large, $\log$ is the natural logarithm, and constants do not depend on $M$.
+
+\subsection{Keys and counting tests}\label{sec:keys}
+Let $P$ be the product of the $41$ master primes of the tables; every base and register prime of the tables divides $P$ (Appendix~\ref{app:verify}). The \emph{key} of an integer $1\le d\le M$ is
+\[
+ k(d)=\Bigl\lfloor\frac{\lfloor M/d\rfloor-1}{P}\Bigr\rfloor ,
+\]
+so that $(1+P\kappa)d\le M$ exactly when $\kappa\le k(d)$. Family~$0$ consists of the three bases $Q=257^K$, $Q_2=2^K$, $Q_3=3^K$ with $K=6\,291\,456$; family~$1$ adds the $29$ register primes and the fuel prime $1009$. A \emph{master word} is $d=Q^nQ_2^xQ_3^y$ with $n,x,y\ge0$. Write $\ell_Q=\log Q$, $\ell_2=\log Q_2$, $\ell_3=\log Q_3$; then $3(\ell_2+\ell_3)=K\log216<\ell_Q=K\log257$.
+
+\begin{lemma}[Counting tests]\label{lem:has}
+Start a frame at $(\kappa,0)$ with $\kappa\ge1$. If $1+P\kappa\le M$, the procedure \texttt{cumulative}$(f,\nu)$ returns the parity of the number of exponent tuples $e$ of family $f$ with $(1+P\kappa)d_e\nu\le M$, where $d_e$ is the product of the bases with exponents $e$, and returns to $(\kappa,0)$; otherwise it returns $0$ at $(\kappa,0)$. Consequently \texttt{has}$(f,\nu)$ returns at $(\kappa,0)$ the parity of the number of tuples $e$ with $k(d_e\nu)=\kappa$.
+\end{lemma}
+\begin{proof}
+We use the contracts of the primitives in Table~\ref{tab:contracts}. \texttt{cumulative} multiplies $a=\kappa$ by $P$ and adds one, undoing and returning $0$ on overflow, so on success $a=1+P\kappa$, which is prime to every base. Then \texttt{nest}$(f,0,\nu)$ runs, and finally $a$ is reduced by one and divided by $P$, restoring $\kappa$. We prove by downward induction on the depth that \texttt{nest}$(f,\delta,\nu)$, entered with $b=0$, $a>0$ and $a$ prime to the bases of depth at least $\delta$, returns the parity of the number of tuples $(e_\delta,\ldots)$ with $a\prod_{i\ge\delta}p_i^{e_i}\nu\le M$ and restores $a$. At the full depth it multiplies by $\nu$, records success, and divides back. At depth $\delta$ with base $p$ it checks $p\nmid a$, then for $j=0,1,\ldots$ calls the next depth at $ap^j$ and multiplies by $p$ until the first overflow, and finally removes all factors $p$ by \texttt{exchange}$(p,1)$, which restores $a$ since $p\nmid a$. The XOR of the calls is the parity of the tuples with $e_\delta=j$ summed over $j$; for $j$ beyond the first overflow there are no tuples. \texttt{has} XORs the counts at $\kappa$ and $\kappa+1$, which counts the tuples with $\kappa\le k(d_e\nu)<\kappa+1$.
+\end{proof}
+
+\begin{lemma}[Separation and replacement]\label{lem:snap}
+\hfill\break
+\looseness=-1 (a) Distinct integers $d,d'\le M^{1/4}$ have ${|k(d)-k(d')|}\ge{(M^{1/2}-1)/P-2}$.
+(b) Let $D\le M^{1/4}$ and $1\le\nu_1,\nu_2\le U=2^{2^{27}}$, $\nu_1\ne\nu_2$, with $D'=D\nu_1/\nu_2$ an integer at most $M^{1/4}$, and let $L_{\rm snap}=2^{2^{30}}$, the numerical collar of \texttt{snap} (unrelated to the ghost collar of the cube), and $k(D)>L_{\rm snap}$. Started at $(k(D),0)$, \texttt{snap}$(\nu_1,\nu_2)$ returns $1$ at $(k(D'),0)$ when $D'$ is a product of family-$1$ bases. On every normal entry at a column $\kappa>L_{\rm snap}$ from which \texttt{snap} returns, the returned column lies strictly above $\kappa$ when $\nu_1<\nu_2$ and strictly below when $\nu_1>\nu_2$. A call at a column $\kappa\le L_{\rm snap}$ faults, and an arbitrary call off the chart words may fault instead of returning.
+\end{lemma}
+\begin{proof}
+For an integer $1\le D\le M$ the two floors in $k(D)$ combine to one,
+\[
+ k(D)=\lfloor(M/D-1)/P\rfloor\mathpunct{:}
+\]
+for every integer $j$ both sides are at least $j$ exactly when $M/D\ge1+Pj$, since $1+Pj$ is an integer. So $k(D)=(M/D-1)/P+e(D)$ with $-1<e(D)\le0$.
+
+(a) For $d\ne d'$ at most $M^{1/4}$ the inverse thresholds differ by
+\[
+ |M/d-M/d'|=M|d-d'|/(dd')\ge M^{1/2},
+\]
+so $|k(d)-k(d')|\ge M^{1/2}/P-1$, which is at least the stated bound.
+
+(b) \texttt{snap} checks its guards, including $\kappa>L_{\rm snap}$ (the emitted code uses a strict inequality), computes $v=\nu_2\lfloor\kappa/\nu_1\rfloor$, backs up at most $w=3\nu_2+4$ columns and scans at most $2w+1$ columns upwards, returning at the first column where \texttt{has}$(1,1)$ holds. Write $\kappa=k(D)$, $q=\nu_2/\nu_1$, so that $D'=D/q$, and $v=q\kappa-\nu_2e_3$ with $0\le e_3<1$. Substituting $M/D=P\kappa+1-Pe(D)$ into $k(D')=(qM/D-1)/P+e(D')$ gives
+\[
+ k(D')-v=\nu_2e_3+\frac{q-1}P+e(D')-q\,e(D).
+\]
+Since $e(D'),e(D)\in(-1,0]$ and $q>0$, this is greater than $-1-P^{-1}$ and less than $\nu_2+q+(q-1)/P\le2\nu_2+\nu_2/P$; both bounds lie strictly within $w=3\nu_2+4$. The back-up does not reach the face $a=0$, because $v\ge\kappa/U-U>w$ by the collar inequality, and the scan reaches $k(D')$ before it can reach the face $a=M$, because $k(D')\le(M-1)/P<M/2$. So $k(D')$ lies in the scanned window. No other integer has its key in this window: an integer $E$ with $|k(E)-k(D')|\le2w+1$ satisfies $|M/E-M/D'|\le P(2w+2)$. Since $M/D'\ge M^{3/4}$, and $M\ge\kappa>L_{\rm snap}$, this forces $E\le2D'\le2M^{1/4}$, and then for $E\ne D'$ the inverse thresholds differ by at least $M/(2D'^2)\ge M^{1/2}/2>P(2w+2)$; here $P$ has $262$ bits and $M^{1/2}>L_{\rm snap}^{1/2}=2^{2^{29}}$, which dominates $P(6U+10)$. So the window contains exactly one bin with a product of family $1$, at $k(D')$, and \texttt{has}$(1,1)$ holds there and nowhere else in the window (Lemma~\ref{lem:has}).
+
+For the direction, consider a normal entry at a column $\kappa>L_{\rm snap}$, whatever the bins it meets. The returned column lies in $[v-w,v+w+1]$, so it differs from $q\kappa$ by at most $\nu_2+w+1\le\nu_2+2w\le7U+8$, while $|q\kappa-\kappa|=\kappa|q-1|\ge\kappa/U>L_{\rm snap}/U>7U+8$, since $|q-1|\ge1/\nu_1\ge1/U$ and $2^{30}-2^{27}>2^{27}+3$. A role injected at an interior row need not satisfy this input and output contract for the partial invocation; it terminates by the local ranks of Lemma~\ref{lem:termination}, and every later invocation is a normal entry.
+\end{proof}
+
+\subsection{The emulated jobs}\label{sec:virtual}
+A \emph{logical job} is one of the $534$ programs of the job ROM: \texttt{chart}, \texttt{reader}, \texttt{half}, \texttt{hard}, and a forward (F) and an inverse (R) job for each of the $265$ edge colours (eight shears, $256$ parent residue classes, one root bridge). A job runs on $29$ unbounded registers, three of which hold the input $(n,x,y)$ and three the output; its rows are \texttt{NO}, \texttt{OK}, \texttt{JUMP}, \texttt{INC} and \texttt{DEC} with explicit zero and nonzero targets (Appendix~\ref{app:tables}). The procedure \texttt{virtual} runs a job on the key of a master word.
+
+The jobs have the following semantics, proved for all inputs in Lemma~\ref{lem:virtual}(1) and checked by the verification program against direct formulae on the $1\,125\,672$ inputs $0\le n\le16$, $0\le x,y\le n+1$ (Appendix~\ref{app:verify}). \texttt{chart} accepts the \emph{chart words}, $n\ge1$ and $x,y<n$, and outputs its input. \texttt{reader} accepts chart words with $n$ a perfect square and $x,y\ge1$. \texttt{half} accepts chart words with $\lfloor\sqrt n\rfloor$ odd, and \texttt{hard} chart words with $b(\lfloor\sqrt n\rfloor)=1$ for the finite-stage predicate $b$ of Lemma~\ref{lem:density}. A shear colour, given by an axis, a sign $s=\pm1$ and a unit $u\in\{0,1\}$, moves one coordinate $\xi\in\{x,y\}$ to $\xi'=(\xi+s(2\eta+u))\bmod n$, with $\eta$ the other coordinate; its forward job accepts when $\xi'<\xi$ and its inverse job applies $-s$ and accepts when $\xi'>\xi$. A parent colour $(r_n,r_x,r_y)\in[0,3]\times[0,7]^2$ has forward job
+\begin{equation}\label{eq:parent}
+ p(n,x,y)=\bigl(\lfloor n/4\rfloor+\lfloor x/2\rfloor,\ \lfloor x/8\rfloor,\ \lfloor y/8\rfloor\bigr),
+\end{equation}
+accepting chart words with $n\ge4$ and residues $(n\bmod4,x\bmod8,y\bmod8)=(r_n,r_x,r_y)$; the inverse job reconstructs the unique child of that residue class and accepts when it is a chart word with $n\ge4$. The root bridge joins $(2,0,0)$ to $(1,0,0)$ and $(3,0,0)$ to $(2,0,0)$.
+
+\begin{lemma}[Emulated jobs]\label{lem:virtual}
+Count a \texttt{JUMP}, \texttt{INC} or \texttt{DEC} as one logical instruction and the terminal \texttt{OK} or \texttt{NO} test as none.
+\begin{enumerate}
+\item Every job has the semantics above on every input $n,x,y\ge0$, and on every input with $n\ge1$ it stops within $C(n+x+y)$ logical instructions, $C=2^{18}$, whether it accepts or rejects. On every input with $1\le n\le16$ and $0\le x,y\le n+1$, every job stops within $430(n+x+y)$ instructions.
+\item Let $d=Q^nQ_2^xQ_3^y$ and $d'=Q^{n'}Q_2^{x'}Q_3^{y'}$ with $d,d'\le M^{1/8}$ and $k(\max(d,d'))>L_{\rm snap}$, and let a job accept $(n,x,y)$ with output $(n',x',y')$. Then \texttt{virtual} started at $(k(d),0)$ returns $1$ at $(k(d'),0)$. If the job rejects, or its fuel runs out, \texttt{virtual} started at a key $k(d)>L_{\rm snap}$ returns $0$.
+\item On every sufficiently large cube both key hypotheses of~(2) hold for all $d,d'\le M^{1/8}$, since then $k(D)\ge M^{7/8}/P-2>L_{\rm snap}$ for every $D\le M^{1/8}$. The hypothesis $k(d)>L_{\rm snap}$ alone does not suffice for~(2).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) \emph{Unary macros.} All input registers are nonnegative and every scratch register starts at zero. Put $u=\max(1,n+x+y)$ and $H=32u$. The macros of Appendix~\ref{app:sqrt} expand into \texttt{INC}, \texttt{DEC} and \texttt{JUMP} rows with the following invariants and costs, valid whenever every register involved is at most $H$ (a fixed target or condition uses no branch beyond its compiled rows):
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.22\textwidth}>{\raggedright\arraybackslash}p{.48\textwidth}>{\raggedright\arraybackslash}p{.19\textwidth}@{}}
+\inlinetoprule
+Template & Invariant and executed rows & Cost \\
+\midrule
+zero test, restoring & \texttt{DEC} branches at zero; otherwise \texttt{INC} restores the unit before the \texttt{JUMP} & $3$ \\ \addlinespace
+move to $k\le8$ outputs & per unit: \texttt{DEC} of the source, \texttt{INC} of each output, \texttt{JUMP}; a final zero test & $(2+k)v+1$ \\ \addlinespace
+clear & move with $k=0$ & $2v+1$ \\ \addlinespace
+copy & clear the destination; move the source to the destination and \texttt{tmp}; move \texttt{tmp} back & ${2v_{\rm old}+7v_{\rm src}+3}$ ${}\le9H+3$ \\ \addlinespace
+add $k$ times a source & copy to \texttt{work}, then move \texttt{work} into the destination $k$ times per unit & $\le19H+4$ \\ \addlinespace
+multiply by $k\le8$ & move to \texttt{tmp} with multiplicity $k$, then move \texttt{tmp} back & $\le13H+2$ \\ \addlinespace
+subtract with reject & paired \texttt{DEC} of source and destination; reject if the destination runs out first, stop when the source is empty & $\le2H+1$ \\ \addlinespace
+compare & copies into \texttt{v}, \texttt{w}; paired decrements; branch on which ends first, or on equality & $\le20H+12$ \\ \addlinespace
+residue division by $k\ge2$ & clear the quotient; walk the $k$ cyclic \texttt{DEC} states as the source falls, incrementing the quotient at each wrap; the final state is the remainder & $\le4H+2$ \\
+\inlinebottomrule
+\end{tabular}
+\end{center}
+Here $v$ is the initial value of the source. A copy or an add returns \texttt{tmp} to zero; a multiplication uses \texttt{tmp} from zero and returns it to zero; every template that uses \texttt{work}, \texttt{v} or \texttt{w} resets or overwrites them first, which supplies the zero-scratch hypothesis of the next use. The square-root block starts with $\texttt{rem}=n$, $\texttt{odd}=1$, $\texttt{saved}=0$, $I=0$; at the beginning of its $i$th completed pass $\texttt{rem}=n-i^2$, $\texttt{odd}=2i+1$ and $I=i$. Each paired decrement subtracts one from \texttt{rem} and moves a unit of \texttt{odd} to \texttt{saved}; if the batch completes, \texttt{saved} is restored to \texttt{odd}, \texttt{odd} advances by two and $I$ by one, which proves the invariant. An exact zero before a batch starts announces a square; if \texttt{rem} runs out inside a batch, $I=\lfloor\sqrt n\rfloor$ and the short exit is taken. The attempted consumption of \texttt{rem} totals at most $n$; four instructions per consumed unit, at most three per restored unit of \texttt{saved}, and the tests and counter updates of at most $n+1$ batches give at most $20(n+1)$ instructions beyond the initial copy. Failure exits use a prefix of these costs.
+
+\emph{Jobs.} After the common chart check, each job is a composition of the affine items listed in the table below, where an \emph{item} is one row of the table above or an individual branch, increment or jump; both orientations of a colour appear as separate jobs. The items are the compiled effects, not the intended ones. The job ROM stores the rows of each job without item boundaries, so the ledger below is the account of the composition; the finite runs of Appendix~\ref{app:verify}, which cover every job, test the composition. In a shear the preliminary coordinate lies in $[0,3n+1)$: the negative template first adds $2n$ and then subtracts $2\eta+u_0$, and the reduction needs at most three subtracting passes, each a compare, copy, subtract and jump, and a final compare; saving and comparing the old coordinate gives the strict orientation test. The parent inverse forms exactly $\bar x=8x+r_x$, $\bar y=8y+r_y$ and $\bar n=4(n-4x-\lfloor r_x/2\rfloor)+r_n$, because $\lfloor\bar x/2\rfloor=4x+\lfloor r_x/2\rfloor$; its count allows two chart checks, one output block, one add, three fixed scalar increments, one paired subtraction, three multiplications, at most $17$ residue increments, one copy and four lower-bound tests, and a rejection at the second chart check precedes all output. The forward parent records exactly $\lfloor n/4\rfloor+\lfloor x/2\rfloor$, $\lfloor x/8\rfloor$, $\lfloor y/8\rfloor$ and the three residues. The root lookup is a finite decision by four decrements of a copy of the radial input. These formulae give the stated semantics for every nonnegative input, with invalid chart words rejected by the common initial check. Every intermediate value of an affine part is at most $H$: the largest are the inverse coordinates $8x+7$, $8y+7$, $4n+3$ and the shear bound $3n+1$. For \texttt{hard} the affine bound is used before and after the stage subroutine, whose live registers have their own fuel count. The items of the jobs are the following:
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.15\textwidth}>{\raggedright\arraybackslash}p{.47\textwidth}r>{\raggedright\arraybackslash}p{.21\textwidth}@{}}
+\inlinetoprule
+Job & Register effect and test & Items & Other work \\
+\midrule
+\texttt{chart} & copy the input & $7$ & none \\ \addlinespace
+\texttt{reader} & square root; accept an exact square with $x,y>0$; copy the input & $12$ & $20(n+1)$ \\ \addlinespace
+\texttt{half} & square root; divide $I$ by $2$ and accept remainder one; copy the input & $10$ & $20(n+1)$ \\ \addlinespace
+\texttt{hard} & square root; copy $I$ to the stage fuel; run the inlined interpreter; copy the input only at its YES arrival & $10$ & ${20(n+1)}+{100(I+1)+3I}$ \\ \addlinespace
+shear F, R & save the old coordinate; add or subtract $2\eta+u_0$; reduce modulo $n$; accept a strict decrease (F) or increase (R); copy the tuple & $32$ & none \\ \addlinespace
+parent F & check $n\ge4$; divide destructively by $4,8,8$ with the required remainders; add $4\,{\rm OX}+\lfloor r_x/2\rfloor$ to ${\rm ON}$; accept & $20$ & none \\ \addlinespace
+parent R & subtract $4x+\lfloor r_x/2\rfloor$ from $n$, rejecting underflow; multiply by $4,8,8$ and add the residues; check $n'\ge4$ and the chart; copy & $48$ & none \\ \addlinespace
+root F, R & require $x=y=0$; test the two admissible radial values; subtract or add one; copy & $18$ & none \\
+\inlinebottomrule
+\end{tabular}
+\end{center}
+
+\emph{The inlined interpreter.} Its untimed preparation strips groups of four from $I=\lfloor\sqrt n\rfloor$ into a quotient, transfers the quotient back while increasing the exponent, and recurses only on the quotient; the consumed magnitudes sum to at most $I+I/4+I/16+\cdots$, and the exit erase scans at most $I$ again. With fewer than $20$ unary rows per unit, $100(I+1)$ instructions suffice. Every timed interpreter row takes one unit of the stage fuel $F=I$, at most two logical instructions for its effect and its control jump and one for the fuel \texttt{DEC}; the timeout adds a terminal test and its failed \texttt{DEC}. \looseness=-1 The stage clock $I$ and the logical clock $Cu$ count different rows.
+
+\emph{Total.} Allowing every item $20H+12$ instructions, the full $H$ even for small inputs, every job on an input with $n\ge1$ costs at most
+\[
+ 64(20H+12)+20(n+1)+100(I+1)+3I+1\le41\,083\,u+889<2^{18}u=Cu ,
+\]
+with room for the reject paths. The bound $430(n+x+y)$ on the stated finite domain is computed by the verification program for every job and every input there, with the same counting (Appendix~\ref{app:verify}); it is attained by the inverse job of the parent colour $(r_n,r_x,r_y)=(3,1,6)$ at the input $(1,0,0)$. These finite runs are a cross-check of~(1); they do not replace its proof.
+
+(2) \emph{Denominators.} The run moves through a sequence of denominators, each obtained from the previous one by a call of \texttt{snap}. \emph{Import:} for each base $Q,Q_2,Q_3$ in turn, while the current denominator contains it, \texttt{upward} replaces one group by the corresponding input register prime times $1009^C$; this lowers the denominator, since every input register prime is at most $139$ and $139\cdot1009^C<2^{10C+8}<2^K\le Q_2<Q_3<Q$, because $10C+8<K$. After the import the denominator is $p_N^np_X^xp_Y^y1009^{C(n+x+y)}$. \emph{Execution:} each emitted logical \texttt{JUMP}, \texttt{INC} or \texttt{DEC}, timed or untimed, first tests for a fuel factor $1009$ and removes one; \texttt{INC} on register $\rho$ replaces $1009$ by the smaller register prime $p_\rho$, and \texttt{DEC} removes $p_\rho$ together with one $1009$ when present, and one $1009$ at zero. Every such step lowers the denominator; if the fuel is exhausted the run returns $0$, and by~(1) this does not happen on an accepting input. \emph{Cleanup:} all primes other than the three output primes are removed, which lowers the denominator. \emph{Packing:} each output prime is replaced by the corresponding base, which raises the denominator monotonically to exactly $d'$. So every denominator of an accepting run is at most $\max(d,d')\le M^{1/8}$, hence has key at least $k(\max(d,d'))>L_{\rm snap}$; every call of \texttt{snap} is a normal entry above the collar, with denominators within $M^{1/8}$ and factors below $U$, and Lemma~\ref{lem:snap}(b) performs each replacement exactly. The run ends at $k(d')$. If the job rejects, no packing is executed, every denominator until the rejection is at most $d$, and only $k(d)>L_{\rm snap}$ is used. These transitions represent the unary register values exactly by exponents, and Lemmas~\ref{lem:has} and~\ref{lem:snap} make the exponent tests and the replacements faithful at these isolated keys. All legal transfers start and end with empty scratch, and a failed guard, exhausted fuel or a \texttt{NO} row sends no YES arrival.
+
+(3) For $D\le M^{1/8}$, $k(D)\ge(M/D-1)/P-1\ge M^{7/8}/P-2$, which exceeds $L_{\rm snap}$ for large $M$. For the last assertion take the root inverse job at $(1,0,0)$, which accepts with output $(2,0,0)$, and put $d=Q$, $d'=Q^2$ and $M=Q(1+P(L_{\rm snap}+1))$. Then $k(d)=L_{\rm snap}+1$ and $(d')^8=257^{16K}<2^{144K}<L_{\rm snap}<M$, since $144K=905\,969\,664<2^{30}$; so every hypothesis except the one on $\max(d,d')$ holds. The import and the execution lower the denominator, and after cleanup it is $79^2$, the square of the prime of the radial output register. The first packing step replaces one $79$ by $Q$, from a key above the collar, and returns at
+\[
+ k(79Q)=\Bigl\lfloor\frac{\lfloor(1+P(L_{\rm snap}+1))/79\rfloor-1}{P}\Bigr\rfloor<L_{\rm snap};
+\]
+the next packing call faults on entry, and the accepted job sends no YES arrival. Under the hypothesis of~(2) this cannot happen, since $79Q<Q^2=\max(d,d')$.
+\end{proof}
+
+\paragraph{Uses of the contract.} Every use below satisfies the hypotheses of Lemma~\ref{lem:virtual}(2) in the uniform form~(3). In Lemma~\ref{lem:cone} every compression return, from a canonical precursor or from a bin with small $r$, has a unique master word of size $O(M^{1/16})$, and \texttt{chart} returns at the same key. The marks \texttt{reader}, \texttt{half} and \texttt{hard} are acceptance tests at the same key. A forward shear or parent sends a chart word to a denominator no larger than its input (the shear strictly decreases one coordinate, the parent decreases $n$ and weakly decreases $x$ and $y$), and the forward root decreases it; even an absent proposed target lies in the window $M^{1/8}$. An inverse confirmation runs only at an actual marked target of an injectively proposed colour, so its output is the corresponding actual source, and both are port denominators. The equality routing of a confirmed edge reuses the same forward computation. The projections of Section~\ref{sec:projections} use \texttt{reader} for eligibility, already covered, and \texttt{project} itself and the equality replay use bounded multiplications, \texttt{capshift}, \texttt{quot} and \texttt{exchange}, without \texttt{snap}; Lemma~\ref{lem:projection} supplies their estimates. \looseness=-1 Outputs of jobs on malformed or unsigned starts are not marked ports.
+
+\subsection{The cone of integer squares}\label{sec:cone}
+For a chart word $\omega=(n,x,y)$ write $d_\omega=Q^nQ_2^xQ_3^y$ and $|\omega|=\log d_\omega=n\ell_Q+x\ell_2+y\ell_3$. Put $t=(\log M)/16$. For each side $n$ the chart words form the full integer square $\{0,\ldots,n-1\}^2$ in $(x,y)$; the scaled chart words $\omega/t$ fill the fixed polytope
+\begin{equation}\label{eq:polytope}
+ \mathsf D=\{(\mathsf n,\mathsf x,\mathsf y):0\le\mathsf x,\mathsf y\le\mathsf n,\ \ell_Q\mathsf n+\ell_2\mathsf x+\ell_3\mathsf y\le1\}.
+\end{equation}
+(In the coordinates $\omega/t$ the bound is $1$, because the active words have $|\omega|\le t+O(1)$; the bound $16$ would belong to the coordinates $16\omega/t$.)
+We use the lower bound for linear forms in the logarithms of the fixed primes $2,3,7,257$ \cite{bw,matveev}: there is $c_0$ such that every nonzero $\sum_ib_i\log p_i$ with integers $|b_i|\le B$ has absolute value at least $(eB)^{-c_0}$. In particular two distinct products of these primes, both at most $M$, differ by a relative factor at least $1+(\log M)^{-c_0}$ for large $M$.
+
+\begin{lemma}[Activation]\label{lem:cone}
+There are constants $c_1,c_2$ such that on every sufficiently large cube the following hold, where a \emph{port} is a column carrying the \texttt{active} mark.
+\begin{enumerate}
+\item Every chart word with $|\omega|\le t-c_1\log\log M$ has a port at $k(d_\omega)$.
+\item Every port is $k(d_\omega)$ for a chart word with $|\omega|\le t+c_2$, and this word is unique.
+\item Distinct ports are at distance at least $N^{1/2}$, and every port lies in $[\,cM^{15/16},M/(PQ)\,]$ for a fixed $c>0$.
+\item The number of ports is $m_N=\Theta(t^3)$, and the chart words with $|\omega|\le t+c_2$ that are not ports number $O(t^2\log t)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\emph{Precursors.} The procedure \texttt{raw} at a column $s\ge1$ rejects unless no raw prime divides $s$; it then replaces each full group $Q^{16}$ by $197\cdot199$, each $Q_2$ by $211$ and each $Q_3$ by $223$, rejects if $257$, $2$ or $3$ remains, removes the pairs $211\cdot197$ and $223\cdot199$ while they last (rejecting if a $211$ or $223$ remains unpaired), discards the remaining $197$ and $199$, and accepts if the cofactor is $1+P\kappa$, returning at $\kappa$. Thus it accepts exactly at $s=(1+P\kappa)D$ with a \emph{precursor} $D=Q^{16h}Q_2^xQ_3^y$, $h\ge\max(x,y)$, and returns at $\kappa$. The YES occupation of \texttt{count} at $\kappa$ is the parity of the precursors with $(1+P\kappa)D\le M$, and the \texttt{candidate} source at $\kappa$, the XOR at $\kappa$ and $\kappa+1$, is the parity of the precursors with $k(D)=\kappa$.
+
+\emph{Bins and the separation bound.} The key $\kappa=k(D)$ of a precursor is its \emph{bin}; only bins of odd parity issue a start, and this parity includes possible mergers of several precursors. The lower bound for linear forms applies with the same exponent $c_0$, for large $M$, also to products in $[1,C_0M]$ for a fixed $C_0$, since their exponents are $O(\log M)$ as well; fix $c>c_0+2$. Let $D$ be a precursor in a nonempty bin $\kappa$ and $r=1+P\kappa$. From $k(D)=\kappa$,
+\[
+ r\le M/D<r+P,\qquad\text{hence}\qquad D\le M/r<D(1+P/r).
+\]
+If $r\ge(\log M)^c$, the bin contains no second precursor, since two would lie within the relative factor $1+P/r<1+(\log M)^{-c_0}$ of each other.
+
+\emph{Compression.} \texttt{compress} at $\kappa$ multiplies $r$ by $Q^{16}$ to the last success, $u=rQ^{16l}$, so that $Q^{16l}\le M/r<Q^{16(l+1)}$; it replaces every $Q^{16}$ by $Q^{15}$ through the spare prime $5$, giving $u'=rQ^{15l}$; and it scans upwards from $\lfloor(u'-1)/P\rfloor$ to the first column where \texttt{has}$(0,1)$ holds, the first bin with an odd number of master words, the empty product included (Lemma~\ref{lem:has}). Write $D=Q^{16h}Q_2^xQ_3^y$ and $j=\lfloor(x\ell_2+y\ell_3)/(16\ell_Q)\rfloor$, and let $r\ge(\log M)^c$. Then $D\ge Q^{16(h+j)}$, so $M/r\ge Q^{16(h+j)}$. The next power $Q^{16(h+j+1)}$ exceeds $D$, and the two are distinct products in $[1,Q^{16}M]$, so it exceeds $D$ by a relative factor at least $1+(\log M)^{-c_0}>1+P/r$; hence $M/r<D(1+P/r)<Q^{16(h+j+1)}$. This includes $x=y=0$, where $D$ is itself a power, approached from above. So $l=h+j$, $u'=rQ^{15l}$, and
+\[
+ d=D/Q^{15l}=Q^{h-15j}Q_2^xQ_3^y,\qquad n=h-15j .
+\]
+For $h>0$, $15j\le15h(\ell_2+\ell_3)/(16\ell_Q)<h$ because $3(\ell_2+\ell_3)<\ell_Q$, so $n\ge1$; the case $h=0$ gives the empty product, which fails the final chart test. Now $M/d=(M/D)Q^{15l}\in[u',u'+PQ^{15l})$, so $k(d)\ge\lfloor(u'-1)/P\rfloor$. A bin between the start of the scan and $k(d)$ has inverse thresholds $M/E\in[u'-P,M/d+P)$, so its denominators lie within a relative factor $1+2P/r$ of $d$, on either side, and the separation bound excludes every master word other than $d$ there. The scan returns at $k(d)$, where the count is one.
+
+\emph{Every bin.} For every bin, also with small $r$, saturation gives
+\[
+ Q^{-15}M^{15/16}r^{1/16}<u'\le M^{15/16}r^{1/16}.
+\]
+A returning bin contains a master word $d$ with $M/d\ge u'-P$, so $d\le2Q^{15}M^{1/16}$ eventually. Integers of this size have inverse thresholds spaced by $\Omega(M^{7/8})>P$, so a returning bin contains exactly one master word, the \emph{word of the return}. For the lower bound at small $r$, let $d_0$ be the largest power of $Q$ at most $M/u'$, so $d_0\ge M/(Qu')$. Its bin is at or above the start of the scan and contains no second master word, by the same spacing, so the scan returns at or before this bin. If it returns at an earlier bin, the word $d$ of the return has $k(d)<k(d_0)$, hence $d>d_0$; if at the same bin, $d=d_0$. So for $r<(\log M)^c$
+\[
+ \log d\ge\log d_0\ge t-\frac c{16}\log\log M-\ell_Q .
+\]
+For every bin, $\log d\le t+15\ell_Q+\log2=:t+c_2$. The key of the word of a return is at least $c'M^{15/16}$, above the collar, so the final chart computation is a normal entry; \texttt{active} runs \texttt{chart} there, Lemma~\ref{lem:virtual} validates the word and returns at the same key, and the arrival is marked exactly when the word is a chart word.
+
+(1) Let $\omega=(n,x,y)$ be a chart word with $|\omega|\le t-c_1\log\log M$, where $16c_1>c$, and put $h=n+15j$ with $j$ as above for this word. Since $h\ge n>\max(x,y)$, $D=Q^{16h}Q_2^xQ_3^y$ is a precursor, and $\log D=16\log d_\omega-15[(x\ell_2+y\ell_3)-16j\ell_Q]$ gives $16\log d_\omega-240\ell_Q<\log D\le16\log d_\omega$. Its rounded $r$ is at least $M/D-P\ge(\log M)^{16c_1}-P\ge(\log M)^c$ eventually, so its key is positive, its bin contains only $D$ and issues a start, and the compression returns at $k(d_\omega)$. Every precursor with $r\ge(\log M)^c$ whose return is this word has the same $x$, $y$ and $h=n+15j$, by unique factorization, so it is $D$; and no bin with $r<(\log M)^c$ returns this word, because its words have $\log d\ge t-(c/16)\log\log M-\ell_Q>|\omega|$ for large $M$. So exactly one start contributes to the chart mark at $k(d_\omega)$, and $k(d_\omega)$ is a port.
+
+(2) Every port was validated by the chart test on the word of a return, so it is $k(d_\omega)$ for a chart word with $|\omega|\le t+c_2$; the chart ensures $n\ge1$ and $0\le x,y<n$. Mergers elsewhere can erase outputs in parity, but they cannot create a mark at a word that is not a chart word. The word is unique by~(3).
+
+(3) For two words with $\log d\le t+c_2$, $d\le e^{c_2}M^{1/16}$, the inverse thresholds differ by at least $M^{7/8}e^{-2c_2}$, so the keys are eventually separated by more than $N^{1/2}$ (Lemma~\ref{lem:snap}(a)). Also $Q\le d\le e^{c_2}M^{1/16}$, which places the keys between $c''M^{15/16}$ and $M/(PQ)$.
+
+(4) An inscribed box of side of order $t$ in the positive cone gives order $t^3$ words in~(1), and the enclosing box has order $t^3$ integer points. For each pair $(x,y)$ the strip $t-c_1\log\log M<|\omega|\le t+c_2$ contains only $O(\log t)$ values of $n$. This gives $m_N=\Theta(t^3)$ and the bound $O(t^2\log t)$ on the omitted words; in particular the strip has vanishing normalized count in every fixed cell and residue class of the polytope~\eqref{eq:polytope}.
+\end{proof}
+
+The verification program of Appendix~\ref{app:verify} tests the procedures used in this proof on finite instances; the statement for all large cubes rests on the proof.
+
+\subsection{The comparison graph}\label{sec:graph}
+The \emph{comparison graph} $\Gamma_N$ has the ports as vertices. Its edges are the confirmed edges of the $265$ colours: an edge from a port $\omega$ to a port $\omega'$ is confirmed when the forward job of a colour maps $\omega$ to $\omega'$; the \texttt{propose} bank computes the forward image, the \texttt{returned} bank checks at the image, by the inverse job, that the image is a port, and the transfers mark the two ends (Table~\ref{tab:banks}). Each forward job is injective on chart words, so each port is the head of at most one edge of each colour. On the full square of side $n$ the eight shear colours give exactly the Margulis--Gabber--Galil graph $x\mapsto x\pm(2y+u)$, $y\mapsto y\pm(2x+u)$ modulo $n$ \cite[Construction~8.1]{hlw}, \cite{gabbergalil}, each undirected non-loop edge exactly once, oriented from its endpoint with the larger moved coordinate. The parent colours attach every word with $n\ge4$ to its parent~\eqref{eq:parent}, and the root bridge joins $(3,0,0)$, $(2,0,0)$, $(1,0,0)$.
+
+\begin{lemma}[Uniform expansion]\label{lem:expansion}
+On every sufficiently large cube, for every assignment of signs $\sigma$ to the ports, the number of ports carrying the minority sign is at most $2^{80}F$, where $F$ is the number of edges of $\Gamma_N$, with multiplicity, whose endpoints carry different signs. The same holds after attaching to each reader port three leaves (Section~\ref{sec:planes}).
+\end{lemma}
+\begin{proof}
+Let $H=\lfloor(t-c_3\log(t+2))/(\ell_Q+\ell_2+\ell_3)\rfloor$ with $c_3$ large; every word with $n\le H$ has $|\omega|\le n(\ell_Q+\ell_2+\ell_3)\le t-c_1\log\log M$, so the squares $n\le H$ are complete (Lemma~\ref{lem:cone}). Every port has $n\le(t+c_2)/\ell_Q$, and the parent of a port with $n\ge4$ has radial index at most $3n/4$. Since $3(\ell_Q+\ell_2+\ell_3)<4\ell_Q$, the parent of every port with $n\ge4$ lies in a complete square for large $t$.
+
+\emph{Squares.} On a complete square the eight shear colours form the $8$-regular Margulis--Gabber--Galil graph, whose nontrivial adjacency eigenvalues are at most $5\sqrt2$ \cite[Theorem~8.2]{hlw}; omitting loops does not change any edge boundary. By the edge-expansion form of the spectral gap, a set of at most half the square has edge boundary at least $(8-5\sqrt2)/2>1/5$ times its size. Rounding every complete square to its majority sign therefore changes at most $5F$ signs. The total degree of a port is below $540$, so after this rounding at most $F+540\cdot5F\le2^{12}F$ edges join different signs.
+
+\emph{Bands.} For $a=2^s\ge64$ call $\{a\le n<2a\}\cap[0,H]$ a band, and let $J_a$ be the set of integers in ${[\lceil a/2\rceil,\lfloor3a/4\rfloor-3]}$; it has at least $a/8$ elements. For $n$ in the band and $j\in J_a$, the equation \mbox{$\lfloor x/2\rfloor=j-\lfloor n/4\rfloor$} has solutions $x<n$, because $1\le j-\lfloor n/4\rfloor\le a/2-2<n/2$, and varying $y\in[0,n)$ gives at least $n$ parent edges from square $n$ into square $j$. A complete square of the band whose sign differs from the majority (by number of squares) of $J_a$ thus has at least $(a/16)n\ge n^2/32$ edges to squares of the other sign. All bands are rounded simultaneously, each to the majority of its $J_a$ computed after the square rounding and before any band rounding; so every charged edge is a disagreeing edge of that intermediate configuration, and it is charged once, to its child square. Rounding every such square changes at most $32\cdot2^{12}F$ signs and leaves at most $2^{12}F+540\cdot2^{17}F<2^{28}F$ disagreeing edges. Now every band carries one sign.
+
+\emph{Across bands.} The weight $\sum_{a\le n<2a}n^2$ of a full band lies between $a^3$ and $4a^3$, so the total weight of all lower bands is less than that of the band above them. If two adjacent full bands carry different signs, then $J_a$ lies in the lower band and every square of the upper band sends at least $n^2/16$ edges across; so the weight of the upper band is at most $16$ times the disagreeing edges at this transition, and the same bound holds for every maximal run of bands of the sign opposite to the last full band, charged at the transition above it. The last, clipped band is charged to its own edges into the band below. Every charged edge is a parent edge charged to its child square, which lies in exactly one band, so no edge is charged twice. The bands below $64$ contain fewer than $128^3$ ports; if they are not all of the final sign, the connected graph (the root bridge connects the smallest words) has a disagreeing edge, and we charge them to it. Undoing the two roundings, the minority within the complete squares is at most $2^{60}F$.
+
+\emph{Outer ports and leaves.} A port outside the complete squares has its parent inside, and each parent has at most $256$ children. A child whose sign differs from its parent's contributes its own disagreeing edge; the others carry the parent's sign. So the minority among all ports is at most $2^{60}F+256\cdot2^{60}F+F$. Each leaf is joined by its own equality edge to its reader port, and the same rounding multiplies by at most $4$. The product of the displayed factors stays below $2^{80}$.
+\end{proof}
+
+\subsection{Convergent local types}\label{sec:types}
+The \emph{front type} of a port $\kappa$ is the list of its front-face marks other than the data bit: the \texttt{core} mark, the \texttt{tail} and \texttt{head} marks of the $265$ colours, and the \texttt{reader\_front} mark. Every other occupation and every signed start of every bank lies on the back face, except the endpoint stars of equality banks at the same column (Table~\ref{tab:banks}).
+
+\begin{lemma}[Convergent types]\label{lem:types}
+For every front type $\tau$ the fraction $f_N(\tau)$ of ports of type $\tau$ converges as $N\to\infty$ along all integers. The ports carrying a \texttt{reader\_front} mark are a fraction $O(t^{-1/2})$.
+\end{lemma}
+\begin{proof}
+Write $\ell(\omega)=\ell_Qn+\ell_2x+\ell_3y$, so that a chart word is active essentially when $\ell(\omega)\le t$ (Lemma~\ref{lem:cone}).
+
+\emph{The incomplete squares carry positive weight.} For $1/(\ell_Q+\ell_2+\ell_3)<\mathsf n<1/\ell_Q$ the section of $\mathsf D$ at radial coordinate $\mathsf n$ contains a neighbourhood of a point near $\mathsf x=\mathsf y=0$, while the chart square $0\le\mathsf x,\mathsf y\le\mathsf n$ also contains points near its far corner beyond the cutoff $\ell(\cdot)=1$. So the ports on incomplete squares have positive limiting density, and the count below covers them; they cannot be discarded.
+
+\emph{Partition.} Fix the residue tuple $(n\bmod4,x\bmod8,y\bmod8)$. For each colour and orientation the forward and inverse colour maps are affine on finitely many pieces of the residue lattice: for a shear, the reduction modulo $n$ subtracts one of finitely many multiples of $n$, and each piece is affine with determinant one; a forward parent and the inverse job of its residues are affine with mutually inverse nonsingular linear parts on their lattices; if a later test reads a residue of the image, the lattice is refined modulo the finitely many fixed denominators. Apart from the finitely many words of the root region, the tail or head mark of a colour at $\omega$ requires acceptance on its affine piece and the presence of the target port, by the injective proposals and the inverse confirmation (Section~\ref{sec:graph} and Lemma~\ref{lem:virtual}). On a piece with image $A\omega+b$, by Lemma~\ref{lem:cone}(1),(2) the target is a port when $\ell(A\omega+b)\le t-c_1\log\log M$ and is not one when $\ell(A\omega+b)>t+c_2$; so activation can differ from the linear test $\ell(A\omega+b)\le t$ only in the source strip or in the pullback of the target strip
+\[
+ t-C_1\log t\le\ell(A\omega+b)\le t+C_2 .
+\]
+Since $A$ is nonsingular, $\omega\mapsto\ell(A\omega)$ is a nonzero linear functional; in the box of side $O(t)$ containing all ports some coordinate has a fixed nonzero coefficient, and fixing the other two leaves $O(\log t)$ integer values, so each pulled-back strip contains $O(t^2\log t)$ lattice points. The remaining tests are comparisons of affine functions with fixed coefficients. Outside slabs of bounded width around the boundaries of finitely many polyhedral cells they are constant on each cell and residue class, and such slabs contain $O(t^2)$ words by the same argument; a comparison whose homogeneous part vanishes is decided exactly on its residue class. The square radial levels, which carry the \texttt{reader\_front} mark, contain $O(t^{5/2})$ words. So outside $o(t^3)$ words the front type of $\omega$ is a function of its residue class and of the cell containing $\omega/t$ in a fixed finite partition of the whole polytope $\mathsf D$ of~\eqref{eq:polytope}, incomplete squares and the inverse targets beyond them included.
+
+\emph{Counting.} A fixed polyhedral cell, dilated by $t$, contains $t^3\,{\rm vol}/256+O(t^2)$ points of a residue lattice of index $256$, and $t^3\,{\rm vol}/\iota+O(t^2)$ points of a residue class of a refined lattice of actual fixed index $\iota$ when the partition above refines it: cover it by fundamental boxes of the lattice, of which only $O(t^2)$ meet the boundary of the dilated cell. This holds as $t\to\infty$ through all real values. The same argument in the slice at a fixed $n$ gives $t^2G(n/t)+O(t)$ points, with $G$ piecewise polynomial and with jumps allowed at the finitely many endpoints of the slices. Removing the exceptional sets changes every count by $o(t^3)$, and the number of ports is $m_N=\Theta(t^3)$ (Lemma~\ref{lem:cone}(4)). Hence $f_N(\tau)$ converges along all $N$. Reader marks need $n$ to be a perfect square, a fraction $O(t^{-1/2})$ of the radial indices.
+\end{proof}
+
+\subsection{The halting density and the data fraction}\label{sec:density}
+The \texttt{hard} job runs the finite-stage interpreter of \texttt{printer-program.json} on $i=\lfloor\sqrt n\rfloor$ with the stage fuel $F=i$, one unit per timed interpreter row; call its result $b(i)$. Write $i=4^vj$ with $4\nmid j$, so that $j$ is the factor remaining after removing the powers of four; it need not be odd. If $v=0$ and $j\equiv1\bmod4$ the interpreter answers $1$. If $v=e+1$ and $j\equiv1\bmod4$, that is $i=4^{e+1}(4j'+1)$, it interprets program $e$ with $i$ timed interpreter rows and answers $1$ when the program halts within them. In all other cases it answers $0$. The budget counts timed interpreter rows, the decoding rows included, not simulated program instructions: for example the empty program $0$ takes five timed rows, so $b(4)=0$ although program $0$ halts at once. Program $e$ is decoded from $e$ as a list: zero is the empty list, $2^a(2b'+1)$ has head $a$ and tail $b'$; the head modulo $9$ is the opcode, $0$ halts, $1$--$4$ increment one of four registers, $5$--$8$ decrement one if positive and otherwise jump to the head divided by $9$; reaching the end of the list halts. This numbering simulates every two-counter machine \cite{minsky61}, \cite[Section~14.1]{minsky}, so its halting set is undecidable.
+
+\begin{lemma}[Halting density]\label{lem:density}
+The predicate $b$ has natural density
+\[
+ \Omega=\frac14+\sum_{e\ge0}4^{-(e+2)}\one\{\textup{program }e\textup{ halts}\}.
+\]
+$\Omega$ is not computable, and the halting set is computable from any oracle for $\Omega$.
+\end{lemma}
+\begin{proof}
+The integers $i\equiv1\bmod4$ have density $1/4$ and $b=1$ there. For each $e$ the progression \mbox{$\{4^{e+1}(4j+1)\}$} has density $4^{-(e+2)}$. Along it the budget $i$ increases; a larger budget follows the same finite trace of timed rows until the former timeout and cannot undo a halting run, so $b$ is nondecreasing along the progression. A halting run has finitely many timed rows, so $b$ is eventually $1$ if program $e$ halts, and it is identically $0$ otherwise. All other integers have $b=0$. Given $\epsilon>0$, the progressions with $e\ge E$ have total density at most $4^{-E-1}/3<\epsilon$, and each of the finitely many others has only finitely many exceptions; so $b$ has natural density $\Omega$. The tail $\sum_{e'>e}4^{-(e'+2)}$ is at most one third of the weight $4^{-(e+2)}$, so the two possible values of the $e$th digit give disjoint intervals separated by a positive rational gap, and the digits of $\Omega$ after the leading $1/4$ decide the halting set in order. \looseness=-1 A computable $\Omega$ would decide the halting set.
+\end{proof}
+
+\begin{lemma}[Data fraction on every type]\label{lem:fraction}
+In mode $m$ with $\alpha=\alpha(m)$, for every front type $\tau$ with $\lim f_N(\tau)>0$, the fraction of ports of type $\tau$ whose data bit is $1$ tends to $\alpha$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:fetch} below the data bit of the port of $\omega$ is $0$, $1$, $\one\{\lfloor\sqrt n\rfloor\text{ odd}\}$ or $b(\lfloor\sqrt n\rfloor)$ in the four modes. The first two cases are trivial. Fix a cell and a residue class of the partition in the proof of Lemma~\ref{lem:types}. The number of its words with radial index $n$ is $g_t(n)=t^2G(n/t)+O(t)$, with $G$ piecewise polynomial and with finitely many jumps, at the endpoints of the slices. Group the $n$ into the blocks $[i^2,(i+1)^2)$, of length $2i+1$, on which the data bit is constant; there are $O(t^{1/2})$ relevant blocks. The finitely many blocks that contain a jump of $G$ contain $O(t^{1/2})$ radial levels each, with $O(t^2)$ words per level, so together $O(t^{5/2})$ words. On every other block $G(n/t)$ changes by at most $C(2i+1)/t$, and the residue class of $n$ modulo $4$ meets the block in $(2i+1)/4+O(1)$ levels; with the $O(t)$ slice errors this gives a total error $O(t^{5/2})$, and the count of data-one words is
+\[
+ \sum_ib(i)\,\frac{2i+1}{4}\,t^2G(i^2/t)+O(t^{5/2}).
+\]
+The weights $w_i=(2i+1)G(i^2/t)$, $i\le C\sqrt t$, have size $O(\sqrt t)$ and total variation $O(\sqrt t)$: on each piece of $G$ use the bound on the derivative of its polynomial and the variation of $i^2/t$. Let $B(I)=\#\{i\le I:b(i)=1\}=\Omega I+o(I)$; then $\sup_{I\le C\sqrt t}|B(I)-\Omega I|=o(\sqrt t)$. Summation by parts gives $\sum_i(b(i)-\Omega)w_i=o(t)$, so the count is $\Omega\sum_i\frac{2i+1}4t^2G(i^2/t)+o(t^3)$. The same computation with $b$ replaced by $1$ gives the total count of the type, of order $t^3$ when the type has positive limiting frequency; dividing proves the claim. No rate of convergence of $B(I)/I$ is used. For the parity of $\lfloor\sqrt n\rfloor$ the density is $1/2$. Types of vanishing limiting frequency are not divided by their count; they enter the rows only through the bounded sums of Lemma~\ref{lem:mixtures}.
+\end{proof}

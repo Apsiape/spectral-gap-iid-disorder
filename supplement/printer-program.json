@@ -1,0 +1,427 @@
+{
+  "start": "prep",
+  "primes": {
+    "I": 5,
+    "F": 7,
+    "Q": 11,
+    "E": 13,
+    "PC": 17,
+    "R0": 19,
+    "R1": 23,
+    "R2": 29,
+    "R3": 31,
+    "L": 37,
+    "SK": 41,
+    "TMP": 43,
+    "HEAD": 47
+  },
+  "group": 48,
+  "ops": {
+    "prep": [
+      "dec",
+      "I",
+      "quad",
+      "prep_1",
+      false
+    ],
+    "prep_1": [
+      "dec",
+      "I",
+      "unit",
+      "prep_2",
+      false
+    ],
+    "prep_2": [
+      "dec",
+      "I",
+      "NO",
+      "prep_3",
+      false
+    ],
+    "prep_3": [
+      "dec",
+      "I",
+      "NO",
+      "prep_wrap",
+      false
+    ],
+    "prep_wrap": [
+      "inc",
+      "Q",
+      "prep",
+      null,
+      false
+    ],
+    "quad": [
+      "dec",
+      "Q",
+      "NO",
+      "quad_i",
+      false
+    ],
+    "quad_i": [
+      "inc",
+      "I",
+      "quad_e",
+      null,
+      false
+    ],
+    "quad_e": [
+      "inc",
+      "E",
+      "quad_move",
+      null,
+      false
+    ],
+    "quad_move": [
+      "dec",
+      "Q",
+      "prep",
+      "quad_move_inc",
+      false
+    ],
+    "quad_move_inc": [
+      "inc",
+      "I",
+      "quad_move",
+      null,
+      false
+    ],
+    "unit": [
+      "dec",
+      "E",
+      "YES",
+      "erase_q",
+      false
+    ],
+    "erase_q": [
+      "dec",
+      "Q",
+      "cycle",
+      "erase_q",
+      false
+    ],
+    "cycle": [
+      "dec",
+      "E",
+      "cycle_back",
+      "cycle_out",
+      true
+    ],
+    "cycle_out": [
+      "inc",
+      "L",
+      "cycle_save",
+      null,
+      true
+    ],
+    "cycle_save": [
+      "inc",
+      "TMP",
+      "cycle",
+      null,
+      true
+    ],
+    "cycle_back": [
+      "dec",
+      "TMP",
+      "copy_pc",
+      "cycle_back_inc",
+      true
+    ],
+    "cycle_back_inc": [
+      "inc",
+      "E",
+      "cycle_back",
+      null,
+      true
+    ],
+    "copy_pc": [
+      "dec",
+      "PC",
+      "copy_pc_back",
+      "copy_pc_out",
+      true
+    ],
+    "copy_pc_out": [
+      "inc",
+      "SK",
+      "copy_pc_save",
+      null,
+      true
+    ],
+    "copy_pc_save": [
+      "inc",
+      "TMP",
+      "copy_pc",
+      null,
+      true
+    ],
+    "copy_pc_back": [
+      "dec",
+      "TMP",
+      "fetch",
+      "copy_pc_back_inc",
+      true
+    ],
+    "copy_pc_back_inc": [
+      "inc",
+      "PC",
+      "copy_pc_back",
+      null,
+      true
+    ],
+    "fetch": [
+      "dec",
+      "L",
+      "YES",
+      "restore_l",
+      true
+    ],
+    "restore_l": [
+      "inc",
+      "L",
+      "head",
+      null,
+      true
+    ],
+    "head": [
+      "dec",
+      "L",
+      "even",
+      "head_1",
+      true
+    ],
+    "head_1": [
+      "dec",
+      "L",
+      "odd",
+      "head_wrap",
+      true
+    ],
+    "head_wrap": [
+      "inc",
+      "Q",
+      "head",
+      null,
+      true
+    ],
+    "even": [
+      "inc",
+      "HEAD",
+      "halve",
+      null,
+      true
+    ],
+    "halve": [
+      "dec",
+      "Q",
+      "head",
+      "halve_inc",
+      true
+    ],
+    "halve_inc": [
+      "inc",
+      "L",
+      "halve",
+      null,
+      true
+    ],
+    "odd": [
+      "dec",
+      "Q",
+      "skip",
+      "odd_inc",
+      true
+    ],
+    "odd_inc": [
+      "inc",
+      "L",
+      "odd",
+      null,
+      true
+    ],
+    "skip": [
+      "dec",
+      "SK",
+      "decode",
+      "skip_head",
+      true
+    ],
+    "skip_head": [
+      "dec",
+      "HEAD",
+      "fetch",
+      "skip_head",
+      true
+    ],
+    "decode": [
+      "dec",
+      "HEAD",
+      "YES",
+      "decode_1",
+      true
+    ],
+    "decode_1": [
+      "dec",
+      "HEAD",
+      "plus_0",
+      "decode_2",
+      true
+    ],
+    "decode_2": [
+      "dec",
+      "HEAD",
+      "plus_1",
+      "decode_3",
+      true
+    ],
+    "decode_3": [
+      "dec",
+      "HEAD",
+      "plus_2",
+      "decode_4",
+      true
+    ],
+    "decode_4": [
+      "dec",
+      "HEAD",
+      "plus_3",
+      "decode_5",
+      true
+    ],
+    "decode_5": [
+      "dec",
+      "HEAD",
+      "minus_0",
+      "decode_6",
+      true
+    ],
+    "decode_6": [
+      "dec",
+      "HEAD",
+      "minus_1",
+      "decode_7",
+      true
+    ],
+    "decode_7": [
+      "dec",
+      "HEAD",
+      "minus_2",
+      "decode_8",
+      true
+    ],
+    "decode_8": [
+      "dec",
+      "HEAD",
+      "minus_3",
+      "decode_wrap",
+      true
+    ],
+    "decode_wrap": [
+      "inc",
+      "Q",
+      "decode",
+      null,
+      true
+    ],
+    "plus_0": [
+      "inc",
+      "R0",
+      "next",
+      null,
+      true
+    ],
+    "minus_0": [
+      "dec",
+      "R0",
+      "jump",
+      "next",
+      true
+    ],
+    "plus_1": [
+      "inc",
+      "R1",
+      "next",
+      null,
+      true
+    ],
+    "minus_1": [
+      "dec",
+      "R1",
+      "jump",
+      "next",
+      true
+    ],
+    "plus_2": [
+      "inc",
+      "R2",
+      "next",
+      null,
+      true
+    ],
+    "minus_2": [
+      "dec",
+      "R2",
+      "jump",
+      "next",
+      true
+    ],
+    "plus_3": [
+      "inc",
+      "R3",
+      "next",
+      null,
+      true
+    ],
+    "minus_3": [
+      "dec",
+      "R3",
+      "jump",
+      "next",
+      true
+    ],
+    "next": [
+      "inc",
+      "PC",
+      "discard_q",
+      null,
+      true
+    ],
+    "discard_q": [
+      "dec",
+      "Q",
+      "discard_l",
+      "discard_q",
+      true
+    ],
+    "jump": [
+      "dec",
+      "PC",
+      "set_pc",
+      "jump",
+      true
+    ],
+    "set_pc": [
+      "dec",
+      "Q",
+      "discard_l",
+      "set_pc_inc",
+      true
+    ],
+    "set_pc_inc": [
+      "inc",
+      "PC",
+      "set_pc",
+      null,
+      true
+    ],
+    "discard_l": [
+      "dec",
+      "L",
+      "cycle",
+      "discard_l",
+      true
+    ]
+  }
+}

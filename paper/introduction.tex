@@ -1,0 +1,73 @@
+\section{Introduction}\label{sec:introduction}
+The spectral gap of a quantum many-body Hamiltonian separates its ground state from the rest of the spectrum. Whether the gap stays open as the system grows, or the levels close onto a continuum at the ground energy, distinguishes phases of matter. In the precise form used here, \emph{gapped} means that all sufficiently large systems have a unique ground state and a gap above a fixed positive constant, and \emph{gapless} means that the levels become dense in a fixed interval starting at the ground energy (Section~\ref{sec:statement}). The theorem of Cubitt, P\'erez-Garc\'ia and Wolf states that this property is undecidable: for translation-invariant interactions on the square lattice, no algorithm separates the gapped instances from the gapless ones \cite{cpw15,cpw22}. Bausch, Cubitt, Lucia and P\'erez-Garc\'ia give the same conclusion on chains \cite{bclpg}.
+
+\paragraph{The question.} Each instance in these theorems is an exactly specified interaction. The couplings of a real material are never known exactly, and they differ from site to site. Cubitt, P\'erez-Garc\'ia and Wolf wrote that they ``do not know how stable the results are to small deviations'' \cite[Discussion]{cpw15}, and Bausch, Cubitt and Watson write that ``stability of undecidability under arbitrary local perturbations to the Hamiltonian remains a challenging but important topic'' \cite[Section~3]{bcw}. For the one-dimensional family of \cite{bclpg}, Castilla-Castellano and Lucia show that at arbitrarily small positive strengths there are common rank-one onsite perturbations that make the gap problem decidable \cite[Theorems~6 and~18]{ccl}. So the question is whether undecidability of the gap survives unknown site-to-site errors at all, or belongs only to exact specifications.
+
+\paragraph{The answer.} In three dimensions it survives every law of small independent errors. Theorem~\ref{thm:A} shows that there are a computable family $h(n)$ of translation-invariant rational interactions on the cubic lattice, with one fixed site space and range, and one dyadic radius $r>0$, with the following property. Fix any Borel probability law $\mu$ on the Hermitian tables of that range with norm at most $r$, and add an independent sample of $\mu$ to the interaction at every lattice position, one field for all members and all open cubes. The law may be a point mass, it may be singular, and it may have no computable description. With probability one for that law, no algorithm that receives a member's index separates the gapped members from the gapless ones on open cubes. More is true: one algorithm, fixed before the law, turns any claimed separator into a decision procedure for the halting problem, without reading the law or the sample. A point mass is a common translation-invariant perturbation, so the same family is robust under every small common perturbation of its range (Corollary~\ref{cor:point}).
+
+\paragraph{The principle.} \emph{Hardness becomes immune to unknown disorder when the material encodes it in ratios of its own responses.} A small perturbation may move a transition threshold of the family by an unknown and possibly noncomputable amount. A scalar table moves none, and at the clean law a single threshold at a nonzero rational bias already encodes the hard real; what we need is one recovery that works for every law at once, whatever the individual thresholds do. Our interaction computes its own port addresses and, at those ports, a data fraction whose limit is a halting real $\Omega$ in one variant, and $0$, $1$, $1/2$ in three others. At every port of a given local type the four variants are locally identical except for the printed data bit. So, in the limit of large cubes and along a common history, every normalized response row of the disordered material is an exact mixture of two pure rows, with weights given by the data fraction (Lemma~\ref{lem:mixtures}). The four transition curves therefore cross at one point, and their four slopes there are a fractional-linear function of the fraction. A cross-ratio of the slopes cancels whatever the law did and returns $\Omega$. This replaces a coefficient, which disorder can corrupt, by a ratio of responses of the same sample, which it cannot.
+
+\paragraph{Scope and limits.} The construction has a site space of $2^{2^{52}}$ qubits and range $33$. The radius is one fixed positive dyadic number, chosen before the law and uniform in it; Lemma~\ref{lem:majorants} proves that it exists. Table~\ref{tab:constants} records the numerical value we propose for it, $r=\lambda\,2^{-4\Xw}$ with $\Xw$ a tower of iterated exponentials; this value is extremely small, and it is conditional on a coefficient audit that would track every constant of Sections~\ref{sec:locality}--\ref{sec:spectral} through our operation ledger (Remark~\ref{rem:ledger}). The statements concern zero temperature and open cubes with no imposed boundary word. On the gapless side the dense spectrum comes from rare, locally favourable finite readers of the sampled field; no transport is asserted. The two-dimensional question, the setting of \cite{cpw15}, remains open.
+
+\paragraph{Relation to earlier work.} The undecidability theorems for exact interactions concern square lattices \cite[Theorem~3]{cpw22} and chains \cite[Theorem~1]{bclpg}. Bausch, Cubitt and Watson give uncomputability of phase diagrams along a scalar parameter \cite{bcw}, and Purcell, Li and Cubitt give a transition at an uncomputable left-c.e.\ real approximated by bounded computations \cite[Theorem~1]{plc}; here the encoded real is recovered from four calibrated slopes instead. Castilla-Castellano and Lucia describe the sensitivity of the one-dimensional family to weak common perturbations \cite{ccl}. In our earlier three-dimensional paper, version~3.0.1 of \cite{rgv3}, one family keeps an undecidable gap problem under every small common translation-invariant perturbation of its range, and iid scalar occupation energies are treated there; general iid Hermitian disorder in three dimensions was left open \cite[Section~1 and Theorem~C]{rgv3}. Version~2.1.0 of the same paper \cite[Theorem~E]{rgv2} proved the every-law statement in dimension $90$; the present paper supersedes that theorem with $d=3$ and new mechanisms, and it uses the stability machinery of version~3.0.1 by citation. Rare-region filling of spectra by favourable configurations is standard for random operators \cite{kirsch,aw}. Imry and Ma \cite{imryma}, Aizenman and Wehr \cite{aw89} and Aizenman, Greenblatt and Lebowitz \cite{agl} describe how random conjugate fields round first-order transitions in low dimensions, under their own hypotheses on the order parameter and the field; these are related phenomena rather than results that apply here, since the label here is carried by a subextensive set of sites, and the global sign change it involves is priced separately (Section~\ref{sec:calibration}). Table~\ref{tab:landscape} lists the compared settings.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.27\textwidth}>{\raggedright\arraybackslash}p{.2\textwidth}>{\RaggedRight\arraybackslash}p{.44\textwidth}@{}}
+\toprule
+Source & Dimension & Errors considered \\
+\midrule
+\cellcite{Theorem~3}{cpw22} & $2$ & none (exact couplings) \\ \addlinespace
+\cellcite{Theorem~1}{bclpg} & $1$ & none (exact couplings) \\ \addlinespace
+\cellcite{Theorems~6 and~18}{ccl} & $1$ & for the family of \cite{bclpg}, at arbitrarily small positive strengths some common rank-one onsite term makes the problem decidable \\ \addlinespace
+\cellcite{Theorem~A}{rgv3} & $3$ & every small common translation-invariant table of the same range \\ \addlinespace
+\cellcite{Theorem~C}{rgv3} & $3$ & iid scalar occupation energies \\ \addlinespace
+\cellcite{Theorem~E}{rgv2} & $90$ & every iid Hermitian law in a fixed ball \\ \addlinespace
+Theorem~\ref{thm:A} here & $3$ & every iid Hermitian law in a fixed ball, point masses included \\
+\bottomrule
+\end{tabular}
+\caption{Settings in which undecidability of the spectral gap is studied, and the errors each considers. ``Common'' means the same table at every position; ``iid'' means independent identically distributed tables at the positions.}\label{tab:landscape}
+\end{table}
+
+\paragraph{The idea of the proof.} The cube has three logical coordinates (Figure~\ref{fig:layout}). Two of them, $a$ and $b$, serve as the two registers of a counter machine that runs as a configuration forest; the third, $c$, is a copy interval that protects each computation by gauge constraints, as in \cite[Sections~3--5]{rgv3}. The machine prints, along the edge $b=c=0$, ports indexed by integer triples $(n,x,y)$ with $0\le x,y<n$: for each side $n$ a full integer square of addresses. Their number grows like $(\log N)^3$ on a cube of side $N$, and their local types converge along all cube sizes because the scaled port set is a fixed polytope (Section~\ref{sec:addresses}). Each port carries a sign qubit, compared with its neighbours on an expanding graph, and a data bit $b(\lfloor\sqrt n\rfloor)$ whose density is exactly $\Omega$. A bias $\varpi$ on the signs and a bias $\beta$ on signs at data ports select the common sign. The selection threshold $\varpi=\Theta_\alpha(\beta)$ depends on the unknown law, but the four variants share one crossing, and their slopes there determine $\Omega$ (Section~\ref{sec:calibration}). To read the sign spectrally, selected ports project three addresses that fix one finite diagonal of the cube as the intersection of three families of gauge planes (Figure~\ref{fig:planes}). In the bare table, in the reader sector preferred by a negative sign, that sign forces one charge onto each such diagonal; a false diagonal meets at most two advertised planes, so every collective reassignment of the charges costs a fixed energy per misplaced charge (Lemma~\ref{lem:reserve}). For the dressed, disordered system the proof uses the resulting spectral promises: a positive sign leaves a unique gapped vacuum, and a negative sign fills a window above the true ground energy with levels of rare favourable diagonals (Section~\ref{sec:spectral}). The variant is selected by two mode bits pinned on the face $a=0$ and fetched by a bounded walk, so that every port neighbourhood is identical across the four variants (Section~\ref{sec:mode}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.12cm,y=1.12cm,every node/.style={font=\small}]
+\def\dx{-0.55}\def\dy{0.35}
+% back face c = M
+\fill[black!12] (3*\dx,3*\dy) rectangle ++(6.4,3);
+\draw[black!55] (3*\dx,3*\dy) rectangle ++(6.4,3);
+% left face a = 0 (mode pin)
+\fill[pattern=north east lines,pattern color=black!45] (0,0)--(0,3)--(3*\dx,3+3*\dy)--(3*\dx,3*\dy)--cycle;
+\draw[black!70] (0,0)--(0,3)--(3*\dx,3+3*\dy)--(3*\dx,3*\dy)--cycle;
+% front face c = 0 and remaining edges
+\draw[thick] (0,0) rectangle (6.4,3);
+\draw (0,3)--(3*\dx,3+3*\dy) (6.4,3)--(6.4+3*\dx,3+3*\dy) (6.4,0)--(6.4+3*\dx,3*\dy);
+% ports on the edge b = c = 0
+\foreach \a in {0.55,0.75,0.95,1.2,1.5} \fill (\a,0) circle (2.2pt);
+% reader cluster: origins and diagonal
+\foreach \a in {3.3,4.2,5.1} \fill[white,draw=black] (\a-0.07,-0.07) rectangle (\a+0.07,0.07);
+\draw[very thick,dash pattern=on 4pt off 2pt] (3.3,0.9)--(3.3+0.9*\dx,0.9*\dy);
+\fill (3.3,0.9) circle (1.4pt);
+\fill (3.3+0.9*\dx,0.9*\dy) circle (1.4pt);
+% labels
+\node[anchor=east] at (3*\dx-0.15,2.2) {$a=0$: mode pin};
+\node[anchor=west] at (6.55,3.85) {back face $c=M$};
+\draw[black!60] (6.5,3.85)--(4.4,3.7);
+\node[anchor=west] at (6.55,1.4) {front face $c=0$};
+\draw[black!60] (6.5,1.4)--(6.0,1.4);
+\node[anchor=north] at (0.95,-0.25) {ports $(\kappa,0,0)$};
+\node[anchor=north] at (4.2,-0.25) {origins of one reader};
+\node[anchor=east] at (2.88,0.75) {diagonal $b+c=k$};
+% axes
+\begin{scope}[shift={(-2.1,-0.6)}]
+\draw[-{Stealth[length=5pt]}] (0,0)--(0.7,0) node[right] {$a$};
+\draw[-{Stealth[length=5pt]}] (0,0)--(0,0.7) node[above] {$b$};
+\draw[-{Stealth[length=5pt]}] (0,0)--(0.7*\dx,0.7*\dy) node[left] {$c$};
+\end{scope}
+\end{tikzpicture}
+\caption{The logical cube $[0,M]^3$. The two counters of the machine are $a$ and $b$; $c$ is the copy interval. Computations, scratch and garbage are screened on the back face $c=M$ (grey). The ports $(\kappa,0,0)$ (filled dots) lie on the edge $b=c=0$ at small axial keys $\kappa$; signs, data bits and comparison tags sit there on the front face $c=0$. The two mode bits are pinned on the face $a=0$ (hatched). Each reader advertises three origins on the same edge (open squares) at $A$, $A+k$, $A+2k$ with $A\approx M/3$; its charge moves on the diagonal $a=A$, $b+c=k$ (dashed), which runs from the front face to the bottom face $b=0$. Distances are not to scale: the real keys and reader lengths are tiny fractions of $M$.}\label{fig:layout}
+\end{figure}
+
+\paragraph{Reading guide.} \looseness=-1 Section~\ref{sec:statement} states the results and fixes the conventions; Table~\ref{tab:constants} collects every constant, and Appendix~\ref{app:notation} lists the main notation, with the scope of each listed sense. Readers interested in the mechanism can read Sections~\ref{sec:addresses} (self-printed addresses and the hard data fraction), \ref{sec:planes} (the three plane families) and~\ref{sec:calibration} (calibration and the cross-ratio), taking the locality estimates of Section~\ref{sec:locality} as a black box. Section~\ref{sec:table} specifies the interaction table and Section~\ref{sec:mode} the fetched mode; Appendix~\ref{app:tables} prints the core instruction listings, and Appendix~\ref{app:verify} describes the verification program shipped with the tables. Section~\ref{sec:spectral} proves the two spectral promises, and Section~\ref{sec:constants} fixes the constants and assembles the proof of Theorem~\ref{thm:A}. The stability machinery of version~3.0.1 of \cite{rgv3}, cited throughout, is listed with its numbers in Appendix~\ref{app:imports}.

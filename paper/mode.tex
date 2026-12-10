@@ -1,0 +1,51 @@
+\section{The fetched mode and identical port neighbourhoods}\label{sec:mode}
+The four variants must look the same near every port, except for the data bit itself; otherwise the disorder could respond differently to them and the mixture identity of Section~\ref{sec:calibration} would fail (Remark~\ref{rem:ghost}). The mode is therefore pinned on the face $a=0$, far from every port, and each candidate bit is computed in all variants and selected by a walk to that face (Figure~\ref{fig:walk}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small}]
+\fill[pattern=north east lines,pattern color=black!45] (0,0) rectangle (0.3,5);
+\draw[thick] (0,0) rectangle (7,5);
+\draw[densely dotted,thick] (7.3,0)--(7.3,5);
+\coordinate (k) at (3.2,0);
+\coordinate (top) at (0.3,2.9);
+\draw[thick,-{Stealth[length=6pt]}] (3.05,0.18)--(0.45,2.78);
+\draw[thick,dash pattern=on 5pt off 3pt,-{Stealth[length=6pt]}] (0.62,2.95)--(3.22,0.35);
+\fill (3.2,0) circle (2.4pt);
+\fill[white,draw=black] (0.15,2.95) circle (2.4pt);
+\draw[black!60] (3.2,0) circle (0.75);
+\node[anchor=north] at (3.2,-0.15) {key $\kappa$};
+\node[anchor=east] at (-0.1,2.95) {mode read at $(0,\kappa)$};
+\node[anchor=east] at (-0.1,4.4) {face $a=0$};
+\node[anchor=west] at (7.45,4.4) {layer $a=M+1$};
+\node[anchor=north west] at (4.1,-0.2) {port neighbourhood};
+\node[anchor=south west] at (2.1,1.75) {walk out and back};
+\draw[-{Stealth[length=5pt]}] (8.3,-0.9)--(9.1,-0.9) node[right] {$a$};
+\draw[-{Stealth[length=5pt]}] (8.3,-0.9)--(8.3,-0.1) node[above] {$b$};
+\end{tikzpicture}
+\caption{One copy layer, in the counter coordinates $(a,b)$. The mode digits are pinned on the face $a=0$ (hatched) at every $(b,c)$, and the regrouped mode field has its only other variant-dependent term on the collar layer $a=M+1$ (dotted). A walk bank started at the key $\kappa$ (filled dot) moves along $a+b=\kappa$ to the face (solid arrow), reads the mode at $(0,\kappa)$ (open dot), and returns to $(\kappa,0)$ (dashed arrow). The circle marks a fixed neighbourhood of the port, which meets neither variant-dependent layer.}\label{fig:walk}
+\end{figure}
+
+\begin{lemma}[Fetch and bounded incidence]\label{lem:fetch}
+Started at $(\kappa,0)$, \texttt{walk}$(\omega)$ takes $(-1,+1)$ steps until $a=0$, reads the mode word at $(0,\kappa)$, takes $(+1,-1)$ steps until $b=0$, and returns $\one\{m=\omega\}$ at $(\kappa,0)$ after exactly $6\kappa+5$ rows. From every role at every site it terminates. The successor of a walk role depends on the mode word only at its row~$5$ on the face $a=0$. Consequently, for the ideal control word, the YES occupation of \texttt{data} at a port of mode $m$ is $0$, $1$, $\one\{\lfloor\sqrt n\rfloor\textup{ odd}\}$ or $b(\lfloor\sqrt n\rfloor)$ for $m=00,01,10,11$, and each mode digit at $(0,b,c)$ is read by the row-$5$ vertices of the four walk banks at $(0,b)$ on layer $c$ and by their incident stars, faces and slots, a bounded number of terms.
+\end{lemma}
+\begin{proof}
+The listing is printed in Table~\ref{tab:walk}. Row~$0$ faults unless $b=0$. The first loop decreases $a$ by one and increases $b$ by one per repeat, so it stays on $a+b=\kappa$ and ends at $(0,\kappa)$ after $\kappa$ repeats of three rows; row~$5$ stores the mode word; the second loop returns along the same line in $\kappa$ repeats; row~$9$ returns the comparison. Counting rows gives $1+3\kappa+1+1+3\kappa+1+1$. On an arbitrary entry, the first loop strictly decreases $a$ and the second strictly decreases $b$; a move through a face faults. Row~$5$ is the only row reading the mode, and the mode word is zero off the face $a=0$ (Lemma~\ref{lem:pin}), so the successor depends on it only at $a=0$. By Lemma~\ref{lem:pin} the mode word on the face is the same at every $(b,c)$, so every copy layer takes the same branch, and each walk bank is a forest times the copy interval. The bank \texttt{choice}$\omega$ starts at the ports carrying the mark of Table~\ref{tab:banks} and returns YES exactly when $m=\omega$; \texttt{data} transfers the OR of the four YES occupations to the front face, which gives the four values (Section~\ref{sec:virtual}). All YES and NO occupations of the walk banks and all sources of \texttt{data} lie on the back face.
+\end{proof}
+
+\begin{lemma}[Identical port neighbourhoods]\label{lem:crops}
+Fix $\rho\ge1$ and a fixed enlargement factor. On every sufficiently large cube, for every port $\kappa$ and every set $S$ of sites within the enlarged $\rho$-neighbourhood of $(\kappa,0,0)$:
+\begin{enumerate}
+\item the regrouped clean terms of the four variants supported in $S$ coincide as operators, on every control word;
+\item the role graphs of every bank restricted to the vertices over $S$ coincide across variants, including on erroneous control words;
+\item for the ideal control word and either uniform sign, the signed stabilizers of every bank supported in $S$ depend only on the front type of $\kappa$, its data bit and the sign;
+\item \looseness=-1 (translated padded patches) the physical patch about $(\kappa,0,0)$, translated to a fixed origin, has the same clipping in $b$ and $c$ and the same collar multiplicities $m_L$ for every port; the term lists restricted to it, including their operators on arbitrary local controller states and the collar stencils~\eqref{eq:collar}, are given by one translation-covariant formula; and for the ideal control word its signed reduced states depend only on the front type, the data bit and the sign.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) Only $h_{\rm mode}(m)$ depends on the variant (equation~\eqref{eq:table}), and after regrouping it differs only on the layers $a=0$ and $a=M+1$ (Lemma~\ref{lem:pin}); ports satisfy $cM^{15/16}\le\kappa\le M/(PQ)$ (Lemma~\ref{lem:cone}), so $S$ misses both layers once $M$ is large. (2) By Lemma~\ref{lem:fetch} a mode-dependent successor occurs only at $a=0$. (3) In a bank code the supported signed stabilizers are products of stars and faces with the signs of the signed starts and occupations they contain (Lemma~\ref{lem:banks}); by the local generation of Lemma~\ref{lem:localgen} below, every stabilizer supported in $S$ is a product of stars and faces in a fixed enlargement of $S$, with the potential of an $X$-type product constant on the connected exterior. Within this enlargement the only signed starts and occupations on the front face are those of the transfers and equality banks at $\kappa$, given by the front type, the data bit and the local sign; everything else of every bank, including all walk occupations and every mode-dependent intermediate computation, lies on the back face at distance $M$. \looseness=-1 A change of connectivity of a walk bank at $a=0$ changes the exterior of $S$ only far away, where the exterior potential is constant, so it creates no local character.
+
+(4) Take for the patch the largest enlargement used above for the supports and the stars (Lemma~\ref{lem:localgen}), with the radius fixed before $N\to\infty$. It misses the two axial mode layers, the back copy face, all other ports and all clusters of projected origins, by Lemmas~\ref{lem:cone} and~\ref{lem:rigidity}. Since $a$ is interior, the patch meets only the faces $b=0$ and $c=0$ and the collar in front of them, at the same offsets from $(\kappa,0,0)$ for every port, so the clipping and the multiplicities $m_L$, which depend only on the distances to the faces of the physical cube, are the same. The bank edges and complete faces in the patch come from the same structural flags and the same numerical role predicates, the transitions do not depend on $a$ except through the end flags, and the one mode read, on $a=0$, lies outside the patch; so the term lists, including their operators on arbitrary local controller states, are translates. On the common raw word every collar pin has the same coefficient at corresponding sites, by~\eqref{eq:collar}. On the ideal control word the only local differences between ports are the head and tail confirmations, the \texttt{core} mark, the data bit, the enabled sign and, on the square radial levels, the \texttt{reader\_front} mark; no variant-dependent back occupation and no front leaf of a projection is visible in the patch. Conditional on the type, the data bit and the sign, the supported signed elements of the uniform line are generated in the patch by Lemma~\ref{lem:localgen}, and their characters match; so the signed reduced states agree, collar factors included. No term at a sealed boundary and no global connectivity serves as an additional port tag.
+\end{proof}
+
+The verification program confirms the finite facts used here: the walk listing, its row count $6\kappa+5$ from every key, termination from every role at every site for $M=8$ and $M=12$, and the location of the only mode-dependent successors (Appendix~\ref{app:verify}).

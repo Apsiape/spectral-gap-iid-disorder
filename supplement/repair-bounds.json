@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "convention": "log2 site Hilbert dimension = qubits; all integer powers and iterates below are exact",
+  "geometry": {
+    "spatial_dimension": 3,
+    "side": 33,
+    "qubits": "2^(2^52)",
+    "hilbert_dimension": "2^qubits",
+    "graph_minority_factor": "2^80",
+    "tube_denominator": "2^48",
+    "cutoff_denominator": "2^40"
+  },
+  "prices": {
+    "S": "2^(qubits^4)",
+    "T": "2^160*S",
+    "bank": "T^(2+d), d = longest directed dependency path from this bank to any terminal bank",
+    "bank_check_multiple": 16,
+    "bank_mass_multiple": 1,
+    "forbidden_sign": "T",
+    "raw": "T^1500",
+    "normalization": "lambda=T^(-1600)",
+    "reader_mass": 1,
+    "reader_hop": "1/256",
+    "reader_star": 16,
+    "reader_face": 16
+  },
+  "estimates": {
+    "filter_frequency": "2^(-20)",
+    "initial_order": 128,
+    "order_update": "s -> 100*(s+100)^2",
+    "order_iterations": 1024,
+    "filter_pieces": "8*(s_1024+1)",
+    "X0": "2^((T^2000+filter_pieces+2^20+2)^(4*filter_pieces+100))",
+    "X_step": "x -> 2^(2^(x^4))",
+    "coefficient_index": 524288,
+    "bias_exponent_index": 1048576
+  },
+  "query": {
+    "Bstar": "X_1048576",
+    "hwin": "2^(-Bstar)",
+    "h": "rational, abs(h)<=hwin",
+    "bias": "rational, abs(bias)<=4*hwin",
+    "disorder_radius": "lambda*2^(-4*Bstar)",
+    "gap_lower_bound": "lambda/4096",
+    "dense_window": "lambda/1024",
+    "cut_curvature_majorant": "X_524288",
+    "mode_order": [
+      "00=zero",
+      "01=one",
+      "10=half",
+      "11=hard"
+    ]
+  }
+}

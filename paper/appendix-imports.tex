@@ -1,0 +1,96 @@
+\FloatBarrier
+\section{Results used from our earlier paper}\label{app:imports}
+The following statements of version~3.0.1 of \cite{rgv3} (\href{https://doi.org/10.5281/zenodo.24994904}{doi:10.5281/zenodo.24994904}) are used by citation, without proof here.
+\begin{itemize}
+\item Section~5, equation~(5.1), and Lemma~4.1: on a forest times an interval every flat edge word is a gradient, the signed-star vector of a charge word is a signed sum of gradient words, and it exists exactly when each component is neutral. The statement there concerns the two trees used in that paper; its argument uses only that a component is a tree times an interval, and Lemma~\ref{lem:banks} applies that argument to every component of every bank.
+\item Lemma~5.1, equations~(5.2)--(5.3): clipped supports, local kernels and the scalar norm lift; its proof, with the drain comb, is the model for the bank part of Lemma~\ref{lem:localgen}, which uses the drain column instead and supplies its own argument for the discs. Used in Lemmas~\ref{lem:localgen} and~\ref{lem:normlift}.
+\item Lemma~6.1 and its proof, equations~(6.1)--(6.3): the filtered transport identity for the linear path $B+uW$ and the transport of an isolated spectral patch. Used in Lemma~\ref{lem:filters}, which extends it to general paths and continuously chosen patches.
+\item Lemma~6.2, equation~(6.4): local determination of filtered terms for finite-range linear paths, with constants uniform in the gap, the volume and the crop. Lemma~\ref{lem:localdet} proves the version for general paths directly, with its own order count, and does not use the order condition of Lemma~6.2.
+\item Lemma~7.1 with its completion, equations~(7.3)--(7.6), and the interior translation of Lemma~7.2: the exterior-diagonal character identity, the translation of interior shells, the coercivity of the symbol, the discrete Hardy absorption of end corrections and the plane-wave test. Used in Lemmas~\ref{lem:rows} and~\ref{lem:toeplitz}, for each of the three disc species, with the disc exterior of Lemma~\ref{lem:localgen}.
+\item Proposition~11.1: a single radius preserving every label of a bounded computable family with finitely many labels makes the labels decidable. Used for context in Section~\ref{sec:statement} and Section~\ref{sec:discussion}.
+\end{itemize}
+Theorem~\ref{thm:A} supersedes Theorem~E and Corollary~2.2 of versions~2.0.0--2.1.0 of \cite{rgv2} (version~2.1.0: \href{https://doi.org/10.5281/zenodo.24966532}{doi:10.5281/zenodo.24966532}), which state the every-law conclusion in dimension $90$; no statement of that version is used here, and the locality and calibration estimates it contained are restated and proved in Sections~\ref{sec:locality} and~\ref{sec:calibration}.
+
+\section{Notation}\label{app:notation}
+Table~\ref{tab:notation} lists the main symbols. A letter with several senses has a row for each listed sense, with its scope in the last column; letters used only inside one proof or listing are defined where they are used, and not all of them are listed.
+
+{\footnotesize\setlength{\LTpre}{8pt}\setlength{\LTpost}{0pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.22\textwidth}>{\raggedright\arraybackslash}p{.49\textwidth}>{\raggedright\arraybackslash}p{.21\textwidth}@{}}
+\toprule
+Symbol & Meaning & Where \\
+\midrule
+\endfirsthead
+\toprule
+Symbol & Meaning & Where \\
+\midrule
+\endhead
+\bottomrule
+\multicolumn{3}{@{}r@{}}{\textit{continued on the next page}}\\
+\endfoot
+\bottomrule
+\addlinespace[6pt]
+\caption{Notation. A letter with several senses has a row for each listed sense, with its scope in the last column. Not every letter used only inside one proof or listing is listed.}\label{tab:notation}
+\endlastfoot
+$R=33$, $\nq$, $\Lambda_L$, $A_L$ & range, qubits per site, physical cube, anchors & Section~\ref{sec:statement} \\
+$M=L-R$, $N=M+1$ & logical cube $[0,M]^3$ and its side & Section~\ref{sec:statement} \\
+ghost collar & the physical sites outside the logical cube & Section~\ref{sec:statement} \\
+$t$, $t_x$; $H_L(t)$, $H_L(n,v)$ & a table and its copy on the box at $x$; the Hamiltonians \eqref{eq:volume}, \eqref{eq:disordered} & Section~\ref{sec:statement}; $H_L$ also Lemma~\ref{lem:dressing} \\
+$G(v)$, $\cL(v)$ & index sets of \eqref{eq:gapped} and \eqref{eq:gapless} for the sample $v$ & Sections~\ref{sec:statement}, \ref{sec:constants} \\
+$m_L(z)$ & number of boxes containing the physical site $z$ & Sections~\ref{sec:ends}, \ref{sec:owners} \\
+$L_z$, $p^{\rm lo}_z$, $p^{\rm hi}_z$ & centre enable and mode digits (raw bits) & Section~\ref{sec:ends} \\
+$b_\xi$, $E_\xi$, $p^{\rm col}_\xi$ & slot occupation, activity predicate, collar weight & Section~\ref{sec:owners} \\
+$\Sigma$, $\Pi$, $\lambda$, $p_i=\Pi^{2+d_i}$ & price base, normalization, bank price & Table~\ref{tab:constants} \\
+$L_{\rm snap}=2^{2^{30}}$, $U$ & numerical collar of \texttt{snap}, factor bound & Lemma~\ref{lem:snap} \\
+$L_0$ & size onset in~\eqref{eq:gapped}, \eqref{eq:gapless} & Section~\ref{sec:statement} \\
+$K=6\,291\,456$ & arithmetic exponent of the bases & Sections~\ref{sec:addresses}, \ref{sec:planes} \\
+$K_i$ & particle number of the line of reader $i$ & Sections~\ref{sec:planes}, \ref{sec:spectral} \\
+$K_a$, $K_J$, $K_{\rm win}$ & speed multipliers and the constant in $\epsilon$ & Lemmas~\ref{lem:compensated}, \ref{lem:majorants} \\
+$K$ (operator) & the strict-frame operator of Lemma~\ref{lem:strict}; the matrix of Lemma~\ref{lem:toeplitz} & those lemmas \\
+$K_{E,i}$, $S_i$ & environment test projection of reader $i$, $S_i=K_{E,i}P_i$ & Section~\ref{sec:spectral} \\
+$C=2^{18}$ & fuel constant of the jobs & Lemma~\ref{lem:virtual} \\
+$C$, $C_q$, $C_s$, $c$ & generic constants elsewhere & -- \\
+$C_{\rm curv}$, $C_J$, $C_F$, $A$ & curvature bound, joint endpoint, longitudinal field, tube constant & Sections~\ref{sec:calibration}, \ref{sec:spectral} \\
+$P$ (number) & product of the $41$ master primes & Section~\ref{sec:addresses} \\
+$P$, $P_{x,l}$, $P^\sigma_{x,l}$, $P_i$ & two-line projection, crop kernels, register projection & Sections~\ref{sec:planes}--\ref{sec:spectral} \\
+$Q$, $Q_2$, $Q_3$ & the bases $257^K$, $2^K$, $3^K$ & Section~\ref{sec:addresses} \\
+$\cQ_0$, $\cQ^0_E$, $\cQ^0_{\rm eq}$, $\cQ^0_{\rm ctrl}$ & fixed-reference counting operators & Sections~\ref{sec:planes}, \ref{sec:calibration}, \ref{sec:constants} \\
+$k(d)$, $\mathsf D$ & key, polytope & Section~\ref{sec:addresses} \\
+$t=(\log M)/16$ & radial scale & Table~\ref{tab:constants}; Sections~\ref{sec:addresses}, \ref{sec:planes}, \ref{sec:calibration}, \ref{sec:spectral} \\
+$m_N$, $T_N$ & numbers of ports and of readers & Sections~\ref{sec:addresses}, \ref{sec:planes} \\
+$G$, $F$, $B$ (numbers) & $7^{768}$, $13^{1536}$, $11^{768}$ & Section~\ref{sec:projections}, Appendix~\ref{app:project}; $B$ also Proposition~\ref{prop:dense} \\
+$B$; $B(I)$ & bound on the coefficients of a linear form in logarithms; number of $i\le I$ with $b(i)=1$ & Section~\ref{sec:cone}; proof of Lemma~\ref{lem:fraction} \\
+$B$, $B_\alpha$ (operators) & source-suppressed clean reference; that of variant $\alpha$; the start of a linear path $B+uW$ & Sections~\ref{sec:dressing}, \ref{sec:calibration}, \ref{sec:spectral}; Lemma~\ref{lem:compensated}; Section~\ref{sec:locality}, Appendix~\ref{app:imports} \\
+$B_l(x)$; $B^{\rm anc}_i$, $B^{\rm anc}_{\rm out}$ & sup-ball of radius $l$; anchors in the ball of reader $i$, and outside all of them & Section~\ref{sec:locality} on; Section~\ref{sec:onereader} \\
+$F$ (fuel); $F$ (edges) & stage fuel $F=I$ of the inlined interpreter; number of disagreeing edges of $\Gamma_N$ & Sections~\ref{sec:virtual}, \ref{sec:density}, Appendix~\ref{app:sqrt}; Lemma~\ref{lem:expansion} \\
+F, R (labels) & forward and inverse job of a colour & Section~\ref{sec:virtual}, Table~\ref{tab:banks}, Appendix~\ref{app:project} \\
+$F(r)$ & the weight $(1+r)^{-p}$ on $\Z^3$ & proof of Lemma~\ref{lem:shells} \\
+$F^O_N$; $F_j$ & row $m_N^{-1}d_U(O)$ of an operator $O$, and its variants; $F^{M_j}_N$ & Section~\ref{sec:calibration} \\
+$F$ (operator) & mean-free longitudinal field & Sections~\ref{sec:calibration}, \ref{sec:spectral} \\
+$F_{\rm graph}$; $F^{\rm graph}_i$ & disagreement count; its part at bank $i$ & Sections~\ref{sec:dressing}, \ref{sec:calibration}--\ref{sec:constants}; proof of Lemma~\ref{lem:prices} \\
+$F_s$, $F_f$; $F_i$ & failed stars and faces; failed faces of bank $i$ & Section~\ref{sec:planes}; proof of Lemma~\ref{lem:prices} \\
+$G$ (function) & piecewise polynomial; $t^2G(n/t)+O(t)$ words have radial index $n$ & proofs of Lemmas~\ref{lem:types}, \ref{lem:fraction} \\
+$G$ (operator), $G_i$ & parameter generator and its parts; register operator & Sections~\ref{sec:locality}--\ref{sec:spectral} \\
+$\tau=1/256$; $\tau_v$; $\tau_\kappa$ & hopping; sign Pauli; front type of a port & Sections~\ref{sec:planes}, \ref{sec:calibration} \\
+$m$; $m$ & mode; shell or moment order & Sections~\ref{sec:table}; \ref{sec:locality} \\
+$s$; $s_x$, $s_N$ & shell order; scalars & Sections~\ref{sec:locality}--\ref{sec:spectral} \\
+$w_0$; $w$ & index window; window of \texttt{snap} or off-line count & Lemma~\ref{lem:majorants}; local \\
+$v_x$; $V$ (Section~\ref{sec:statement}) & physical disorder table; a common physical table with $\|V\|\le r$ (point mass $\delta_V$, Corollary~\ref{cor:point}) & Section~\ref{sec:statement} \\
+$\widetilde v_x=\lambda^{-1}v_x$; $V$ (Sections~\ref{sec:calibration}--\ref{sec:constants}) & rescaled table; the disorder $\sum_x(\widetilde v_x)_x$ before normalization, per-anchor bound $\bar r=r/\lambda$ & Section~\ref{sec:calibration} \\
+$\bar r=r/\lambda$, $\epsilon=K_{\rm win}(w_0+\bar r)$ & per-anchor bound of $V$ (radius before normalization); smallness parameter & Lemma~\ref{lem:majorants} \\
+$\delta$, $\sigma$, $W_\sigma$ & offset, preferred sign, wrong port signs & Sections~\ref{sec:calibration}, \ref{sec:spectral} \\
+$\Upsilon=|\delta|W_\sigma$; $U$, $U_I$, $\mathcal U$ & weak sign cost; propagators and frame unitaries & Proposition~\ref{prop:comparison}; Sections~\ref{sec:locality}--\ref{sec:spectral} \\
+$\|\Phi\|_q$ & summed anchored shell norm; pointwise order is stated separately & Section~\ref{sec:locality} \\
+$\ell_{\rm cal}$, $\ell_{\rm src}$ & physical crop cutoffs of calibration and of source comparison & Sections~\ref{sec:calibration}, \ref{sec:spectral} \\
+$S_{x,l}$, $S^\sharp_{x,l}$ & crop and the support and test region of its increments & Section~\ref{sec:calibration} \\
+$r_N$, $2r_N$, $2^{18}r_N$ & anchor ball radius, operator radius after dressing, tube test radius & Section~\ref{sec:spectral} \\
+$H$ (bounds) & register bound $32u$ of the macros; radial bound of the complete squares & proof of Lemma~\ref{lem:virtual}; proof of Lemma~\ref{lem:expansion} \\
+$H$, $H_l$ & a Hamiltonian, with its filters $\cG_H$, $\cL_H$; its terms in $B_l(x)$ & Section~\ref{sec:locality}; $\cG_H$ also Sections~\ref{sec:calibration}, \ref{sec:constants} \\
+$H_\theta$; $H_\alpha$; $H_b$ & interpolating Hamiltonian; startup path of variant $\alpha$; continuation in $b$ & proof of Lemma~\ref{lem:history}; Lemma~\ref{lem:compensated}; proof of Lemma~\ref{lem:recovery} \\
+$H_0$, $H^{\rm ref}_{\rm read}$; $H^{(t)}_j$ & unnormalized table, reference reader table; the terms of list $j$ with $v_1,\ldots,v_t$ ideal & Lemma~\ref{lem:prices}; its proof \\
+$\mathcal H=H_{\rm high}$ & $\sum_i(1+K_i)(1-P_i)$ & Lemma~\ref{lem:dressing}, Proposition~\ref{prop:comparison} \\
+$H=c_H$ & $1430$, in the listing of \texttt{project} & Appendix~\ref{app:project}; $c_H$ Section~\ref{sec:projections} \\
+$H^c$, $H_\varnothing$, $H_I$ & compensated, vacant and source paths & Section~\ref{sec:spectral}; $H^c$ also Section~\ref{sec:calibration} \\
+$t$, $t'$ (time) & time & Section~\ref{sec:locality}, Remark~\ref{rem:ledger} \\
+$t$; $t_0$, $t_1$ & target of a macro row; the two targets of a job row & Appendix~\ref{app:format} \\
+$t$ (index); $t_\pm$ & number of replaced inputs; $\|O|\pm\rangle\|^2$ & proof of Lemma~\ref{lem:prices}; proof of Lemma~\ref{lem:normlift} \\
+\end{longtable}}

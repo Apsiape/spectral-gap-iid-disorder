@@ -1,0 +1,374 @@
+def drain():
+    while not b0:
+        step(0,-1)
+    return 0
+
+def walk(wanted):
+    if not b0:
+        fail()
+    while not a0:
+        step(-1,1)
+    chosen = mode
+    while not b0:
+        step(1,-1)
+    return chosen == wanted
+
+def add(k):
+    i=0
+    while i<k:
+        if af:
+            while i>0:
+                step(-1,0)
+                i=i-1
+            return 0
+        step(1,0)
+        i=i+1
+    return 1
+
+def minus(k):
+    i=0
+    while i<k:
+        if a0:
+            while i>0:
+                step(1,0)
+                i=i-1
+            return 0
+        step(-1,0)
+        i=i+1
+    return 1
+
+def mul(f):
+    if not b0 or f<1:
+        fail()
+    while not a0:
+        step(-1,0)
+        i=0
+        while i<f:
+            if bf:
+                while i>0:
+                    step(0,-1)
+                    i=i-1
+                step(1,0)
+                while not b0:
+                    if f<1:
+                        fail()
+                    step(0,-1)
+                    j=f-1
+                    while j>0:
+                        step(0,-1)
+                        j=j-1
+                    step(1,0)
+                return 0
+            step(0,1)
+            i=i+1
+    while not b0:
+        step(1,-1)
+    return 1
+
+def quot(f):
+    if f<1 or not b0:
+        fail()
+    rem=0
+    while not a0:
+        step(-1,0)
+        rem=rem+1
+        if rem==f:
+            step(0,1)
+            rem=0
+    while not b0:
+        step(1,-1)
+    return rem
+
+def exact(f):
+    rem=quot(f)
+    if rem==0:
+        return 1
+    ok=mul(f)
+    if not ok:
+        fail()
+    ok=add(rem)
+    if not ok:
+        fail()
+    return 0
+
+def divides(f):
+    ok=exact(f)
+    if ok:
+        z=mul(f)
+        if not z:
+            fail()
+    return ok
+
+def sat(f):
+    while 1:
+        if a0 or f<2:
+            fail()
+        ok=mul(f)
+        if not ok:
+            return 1
+
+def exchange(old,new):
+    while 1:
+        if a0 or old<2 or new<1 or new%old==0:
+            fail()
+        ok=exact(old)
+        if not ok:
+            return 1
+        ok=mul(new)
+        if not ok:
+            fail()
+
+def capshift(f,sgn):
+    if not b0 or f<1:
+        fail()
+    while not bf:
+        step(0,1)
+    t=0
+    while not b0:
+        step(0,-1)
+        t=t+1
+        if t==f:
+            step(sgn,0)
+            t=0
+    return 1
+
+def nest(fam,depth,need):
+    if depth>length(fam) or a0 or not b0:
+        fail()
+    if depth==length(fam):
+        ok=mul(need)
+        if ok:
+            undo=exact(need)
+            if not undo:
+                fail()
+        return ok
+    p=base(fam,depth)
+    bad=divides(p)
+    if bad:
+        fail()
+    bit=0
+    while 1:
+        if a0 or p<2:
+            fail()
+        v=nest(fam,depth+1,need)
+        bit=bit^v
+        ok=mul(p)
+        if not ok:
+            break
+    z=exchange(p,1)
+    return bit
+
+def cumulative(fam,need):
+    if not b0:
+        fail()
+    ok=mul(P)
+    if not ok:
+        return 0
+    ok=add(1)
+    if not ok:
+        ok=exact(P)
+        if not ok:
+            fail()
+        return 0
+    bit=nest(fam,0,need)
+    step(-1,0)
+    ok=exact(P)
+    if not ok:
+        fail()
+    return bit
+
+def has(fam,need):
+    first=cumulative(fam,need)
+    if af:
+        return first
+    step(1,0)
+    second=cumulative(fam,need)
+    step(-1,0)
+    return first^second
+
+def snap(num,den):
+    if num<1 or den<1 or num==den or num>MAXFACTOR or den>MAXFACTOR:
+        fail()
+    ok=minus(COLLAR)
+    if not ok or a0:
+        fail()
+    ok=add(COLLAR)
+    if not ok:
+        fail()
+    z=quot(num)
+    ok=mul(den)
+    if not ok:
+        fail()
+    width=3*den+4
+    i=0
+    while i<width and not a0:
+        step(-1,0)
+        i=i+1
+    i=0
+    while i<=2*width:
+        hit=has(1,1)
+        if hit:
+            return 1
+        if af:
+            fail()
+        step(1,0)
+        i=i+1
+    fail()
+
+def upward(num,den):
+    if num>=den:
+        fail()
+    ok=snap(num,den)
+    return ok
+
+def downward(num,den):
+    if num<=den:
+        fail()
+    ok=snap(num,den)
+    return ok
+
+def raw():
+    if a0 or not b0:
+        return 0
+    i=0
+    while i<raw_count:
+        bad=divides(raw_prime(i))
+        if bad:
+            return 0
+        i=i+1
+    z=exchange(QM,HP*HQ)
+    z=exchange(RR,XP)
+    z=exchange(SS,YP)
+    i=0
+    while i<3:
+        bad=divides(input_prime(i))
+        if bad:
+            return 0
+        i=i+1
+    i=0
+    while i<2:
+        while 1:
+            if a0:
+                fail()
+            more=exact(sideprime(i))
+            if not more:
+                break
+            room=exact(highprime(i))
+            if not room:
+                return 0
+        z=exchange(highprime(i),1)
+        i=i+1
+    if a0:
+        fail()
+    step(-1,0)
+    ok=exact(P)
+    return ok
+
+def compress():
+    ok=mul(P)
+    if not ok:
+        return 0
+    ok=add(1)
+    if not ok:
+        return 0
+    z=sat(QM)
+    z=exchange(QM,5)
+    z=exchange(5,QOUT)
+    if a0:
+        return 0
+    step(-1,0)
+    z=quot(P)
+    while 1:
+        hit=has(0,1)
+        if hit:
+            return 1
+        if af:
+            return 0
+        step(1,0)
+
+def virtual(job):
+    if not b0:
+        fail()
+    i=0
+    while i<3:
+        factor=base(0,i)
+        while 1:
+            present=has(1,factor)
+            if not present:
+                break
+            z=upward(initialprime(i)*FUELBLOCK,factor)
+        i=i+1
+    pc=0
+    while 1:
+        opcode=instr(job,pc,0)
+        if opcode==0:
+            return 0
+        if opcode==1:
+            break
+        active=has(1,FUEL)
+        if not active:
+            return 0
+        if opcode==2:
+            z=upward(1,FUEL)
+            pc=instr(job,pc,2)
+        else:
+            rr=workprime(instr(job,pc,1))
+            if opcode==3:
+                z=upward(rr,FUEL)
+                pc=pc+1
+            else:
+                present=has(1,rr)
+                if present:
+                    z=upward(1,FUEL*rr)
+                    pc=instr(job,pc,3)
+                else:
+                    z=upward(1,FUEL)
+                    pc=instr(job,pc,2)
+    i=0
+    while i<clean_count:
+        p=cleanprime(i)
+        while 1:
+            present=has(1,p)
+            if not present:
+                break
+            z=upward(1,p)
+        i=i+1
+    i=0
+    while i<3:
+        p=resultprime(i)
+        while 1:
+            present=has(1,p)
+            if not present:
+                break
+            z=downward(base(0,i),p)
+        i=i+1
+    return 1
+
+def project(j):
+    if j>2 or not b0:
+        fail()
+    ok=mul(P)
+    if not ok:
+        return 0
+    ok=add(1)
+    if not ok:
+        return 0
+    z=sat(G)
+    z=capshift(G,-1)
+    z=quot(JJ)
+    ok=mul(H)
+    if not ok:
+        return 0
+    ok=add(1+j*H)
+    if not ok:
+        return 0
+    z=sat(F)
+    z=exchange(F,B)
+    z=quot(10)
+    z=capshift(3,1)
+    return 1
+
+def same():
+    if not b0:
+        fail()
+    return 1

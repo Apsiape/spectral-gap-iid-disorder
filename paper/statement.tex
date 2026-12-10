@@ -1,0 +1,89 @@
+\section{Statement}\label{sec:statement}
+\paragraph{Tables and open cubes.} Fix $R=33$ and $\nq=2^{2^{52}}$. A site carries the Hilbert space $\cH_{\rm site}=(\C^2)^{\otimes\nq}$. A \emph{side-$R$ table} is a Hermitian operator on $\cH_{\rm site}^{\otimes R^3}$, and its norm is the operator norm of this one operator. On the physical cube $\Lambda_L=\{0,\ldots,L-1\}^3$ the \emph{anchors} are $A_L=\{0,\ldots,L-R\}^3$, the lower corners of the boxes $x+\{0,\ldots,R-1\}^3$ contained in $\Lambda_L$. For a table $t$ write $t_x$ for its copy on the box at $x$ and
+\begin{equation}\label{eq:volume}
+ H_L(t)=\sum_{x\in A_L}t_x .
+\end{equation}
+The \emph{logical cube} is the set of box centres $x+16\cdot\one$, $x\in A_L$. We use \emph{logical coordinates} $(a,b,c)=x$ for the centre of the box at $x$, so the logical cube is $[0,M]^3$ with $M=L-R$ (Figure~\ref{fig:layout}), and we write $N=M+1$ for its side. The remaining physical sites, with logical coordinates in $[-16,M+16]^3\setminus[0,M]^3$, form the \emph{ghost collar}. All cubes share the corner $0$ (anchored open cubes); there are no boundary terms other than the open sum~\eqref{eq:volume}.
+
+\paragraph{Disorder.} Let $\cT_r$ be the set of side-$R$ tables of norm at most $r$, a compact subset of a finite-dimensional real vector space. Let $\mu$ be a Borel probability measure on $\cT_r$, and let $v=(v_x)_{x\in\Z^3}$ be independent with law $\mu$. For a family $h(n)$ of side-$R$ tables put
+\begin{equation}\label{eq:disordered}
+ H_L(n,v)=\sum_{x\in A_L}\bigl(h(n)+v_x\bigr)_x .
+\end{equation}
+One sample $v$ serves all indices $n$ and all sizes $L$. A point mass $\mu=\delta_V$ gives the common translation-invariant perturbation $h(n)+V$.
+
+\paragraph{Promises.} Order the eigenvalues of $H_L$ with multiplicity as $E_0(L)\le E_1(L)\le\cdots$. We use the two promises of Cubitt, P\'erez-Garc\'ia and Wolf \cite[Definitions~1 and~2]{cpw22}:
+\begin{align}
+ \text{gapped: }&\exists\gamma>0\ \exists L_0\ \forall L\ge L_0:\quad
+ E_0(L)\text{ is simple and }E_1(L)-E_0(L)\ge\gamma;\tag{P1}\label{eq:gapped}\\
+ \text{gapless: }&\exists c>0\ \forall\vartheta>0\ \exists L_0\ \forall L\ge L_0:\quad
+ \sup\nolimits_{e\in[E_0(L),E_0(L)+c]}\dist(e,\spec H_L)\le\vartheta.\tag{P2}\label{eq:gapless}
+\end{align}
+They are disjoint. For a fixed sample $v$ let $G(v)$ and $\cL(v)$ be the sets of indices $n$ for which the sequence $H_L(n,v)$ satisfies~\eqref{eq:gapped}, respectively~\eqref{eq:gapless}. A \emph{separator} is a total function $f:\N\to\{0,1\}$ equal to $1$ on $G(v)$ and to $0$ on $\cL(v)$; it may take either value elsewhere. The two sets are \emph{computably inseparable} if no separator is computable. A family is computable if an algorithm computes every matrix entry of $h(n)$ from $n$; ours has rational entries.
+
+\begin{mainthm}[Every iid disorder law in three dimensions]\label{thm:A}
+There are a computable family $h(n)$, $n\in\N$, of rational side-$33$ tables with $\|h(n)\|\le1$ on the site space of $2^{2^{52}}$ qubits, and a dyadic radius $r>0$, with the following property. Let $\mu$ be any Borel probability law on $\cT_r$, the closed ball of radius $r$ of side-$33$ Hermitian tables in operator norm, and let $v$ be one field of independent copies of $\mu$, one at every box anchor, used for all indices and all open cubes through the sums~\eqref{eq:disordered}. With probability one for this $\mu$, on a single event for all indices, the sets $G(v)$ and $\cL(v)$ of open three-dimensional cubes are computably inseparable. One oracle Turing machine, fixed before $\mu$, computes the halting set from every separator of $G(v)$ and $\cL(v)$, using only the separator's replies and fixed constants.
+\end{mainthm}
+The assertion is made law by law, each with probability one for that law; every point mass in the ball is included, which gives Corollary~\ref{cor:point} for the actual constant field.
+
+\begin{corollary}[Common perturbations]\label{cor:point}
+For the family and the radius $r$ of Theorem~\ref{thm:A} and every side-$33$ table $V$ with $\|V\|\le r$, the gapped and gapless index sets of $h(n)+V$ on open three-dimensional cubes are computably inseparable.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:A} to the point mass $\mu=\delta_V$; its sample is constant, so the almost-sure event is the sure event.
+\end{proof}
+
+The family, the site space, the range and the radius precede the law, the index and the volume. Which indices are gapped may depend on the law, and for some laws in the ball it must differ from the clean labels: a single radius preserving every label of a bounded computable family with finitely many labels makes the labels decidable \cite[Proposition~11.1]{rgv3}. A scalar table, by contrast, changes no label. The following form states what moves and what does not. Write $\Omega=\frac14+\sum_{e\ge0}4^{-(e+2)}\one\{\text{program }e\text{ halts}\}$ for the halting real of Lemma~\ref{lem:density}; its base-four digits after the first decide the halting problem.
+
+\begin{theorem}[Thresholds and slopes]\label{thm:thresholds}
+The indices of Theorem~\ref{thm:A} enumerate, by a computable bijection, the tuples $(m,\varpi,\beta)$ with a mode $m\in\{00,01,10,11\}$ and rationals $|\varpi|\le4w_0$, $|\beta|\le w_0$, where $w_0>0$ is a fixed dyadic number, the index window, whose existence is proved in Lemma~\ref{lem:majorants}. Put $\alpha(00)=0$, $\alpha(01)=1$, $\alpha(10)=1/2$, $\alpha(11)=\Omega$. For every Borel probability law $\mu$ on $\cT_r$ there are $C^2$ functions $\Theta_\alpha:[-w_0,w_0]\to(-2w_0,2w_0)$, $\alpha\in\{0,1,1/2,\Omega\}$, depending only on $\mu$, such that the following hold.
+\begin{enumerate}
+\item Almost surely, on one event for all indices: if $\varpi<\Theta_{\alpha(m)}(\beta)$ the index satisfies~\eqref{eq:gapped}, with $E_0(L)$ eventually simple and $E_1(L)-E_0(L)\ge\lambda/4096$; if $\varpi>\Theta_{\alpha(m)}(\beta)$ it satisfies~\eqref{eq:gapless} with $c=\lambda/1024$, so that the spectrum is asymptotically dense in $[E_0(L),E_0(L)+\lambda/1024]$ above the actual ground energy. At $\varpi=\Theta_{\alpha(m)}(\beta)$ no promise is asserted.
+\item The four curves pass through one point $(\beta_*,\varpi_*)$, $(\Theta_0-\Theta_1)'\ge1/2$ and $|\Theta_\alpha''|\le C_{\rm curv}$, for a fixed integer $C_{\rm curv}$ independent of $\mu$ (Lemma~\ref{lem:majorants}). With $z_\alpha=-\Theta_\alpha'(\beta_*)$ there are $a_0,a_1>0$, depending on $\mu$, with
+\begin{equation}\label{eq:crossratio}
+ \frac{z_\alpha-z_0}{z_1-z_\alpha}=\frac{\alpha}{1-\alpha}\,\frac{a_1}{a_0}\quad(0<\alpha<1),\quad
+ \Omega=\frac{w}{1+w},\quad w=\frac{(z_\Omega-z_0)/(z_1-z_\Omega)}{(z_{1/2}-z_0)/(z_1-z_{1/2})}.
+\end{equation}
+\item For the point mass at $0$, $\Theta_\alpha(\beta)=-\alpha\beta$; at $\beta=0$ and a rational $\varpi<0$, on every sufficiently large cube the ground state is simple on the whole physical Hilbert space, with gap at least $\lambda\,2^{-10}$ (Lemma~\ref{lem:dressing}(4)).
+\end{enumerate}
+\end{theorem}
+The curves come from limits of response rows along common histories; these limiting rows are exact convex mixtures of the two pure rows, while the finite-volume rows need not be (Lemma~\ref{lem:mixtures}). A perturbation may move an individual curve, and a scalar table moves none; already at the point mass at $0$ the curve $\Theta_\Omega(\beta)=-\Omega\beta$ at a nonzero rational $\beta$ encodes $\Omega$. What the four curves give is one recovery of $\Omega$ that works for every law, whatever the individual curves do.
+
+Here $\varpi$ and $\beta$ are coefficients of the table before the common normalization $\lambda$ of Table~\ref{tab:constants}, and $\lambda/4096$, $\lambda/1024$ are energies of the normalized Hamiltonian. The disorder tables $v_x$ and the radius $r$ are physical, after normalization; in the units of $\varpi$ and $\beta$ the disorder is $\lambda^{-1}v_x$, of norm at most $r/\lambda$ per anchor (Section~\ref{sec:calibration}). The size $L_0$ in~\eqref{eq:gapped} and~\eqref{eq:gapless} depends on the index, the law and the sample; the constants $\lambda/4096$ and $\lambda/1024$ do not. The proof of Theorem~\ref{thm:A} from Theorem~\ref{thm:thresholds} is the bisection and cross-ratio argument of Lemma~\ref{lem:recovery}: a separator answers correctly at strict rational inputs, which locates the four curves, their crossing and their slopes, and~\eqref{eq:crossratio} returns~$\Omega$.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.25\textwidth}>{\raggedright\arraybackslash}p{.69\textwidth}@{}}
+\toprule
+Quantity & Value \\
+\midrule
+range, qubits per site & $R=33$, $\nq=2^{2^{52}}$ \\
+price base, normalization & $\Sigma=2^{\nq^4}$, $\Pi=2^{160}\Sigma$, $\lambda=\Pi^{-1600}$ \\
+prices & bank $i$: $\Pi^{2+d_i}$ with $d_i\le6$; structural bits $\Pi^{1500}$; forbidden signs $\Pi$ \\
+readers & mass $1$, hopping $\tau=1/256$, plane stars and faces $16$ \\
+spectral constants & gap $\lambda/4096$; window $\lambda/1024$ \\
+arithmetic & $K=6\,291\,456$, $C=2^{18}$, $t=(\log M)/16$; $Q=257^K$, $Q_2=2^K$, $Q_3=3^K$; $P$ the product of $41$ fixed primes; numerical collar $L_{\rm snap}=2^{2^{30}}$ \\
+\midrule
+filter & cutoff $\nu=2^{-20}$; a fixed number $L_f$ of factors. \emph{Proposed:} $L_f=8(s_{1024}+1)$, $s_0=128$, $s_{j+1}=100(s_j+100)^2$ \\ \addlinespace
+control window & a fixed dyadic $w_0>0$ with $2K_{\rm win}w_0<\min(\epsilon_*,\epsilon_0)$; $|\beta|\le w_0$, $|\varpi|\le4w_0$. \emph{Proposed:} $w_0=2^{-\Xw}$ \\ \addlinespace
+radius & a fixed dyadic $r>0$ with $r/\lambda\le w_0$, $K_{\rm win}(w_0+r/\lambda)<\min(\epsilon_*,\epsilon_0)$ and $C_Jr/\lambda<w_0/8$. \emph{Proposed:} $r=\lambda\,2^{-4\Xw}$ \\ \addlinespace
+curvature bound & a fixed integer $C_{\rm curv}$. \emph{Proposed:} $C_{\rm curv}=\Xc$ \\ \addlinespace
+proposed majorants & $X_0=2^{(\Pi^{2000}+L_f+2^{20}+2)^{4L_f+100}}$, $X_{j+1}=2^{2^{X_j^4}}$; $\Xc=X_{524288}$, $\Xw=X_{1048576}$\rule[-1.2ex]{0pt}{4.4ex} \\
+\bottomrule
+\end{tabular}
+\caption{The fixed constants. The entries above the middle rule are explicit integers or finite recurrences of integers. The first four entries below it are fixed numbers, chosen before the law and independent of it, whose existence is proved in Lemma~\ref{lem:majorants}, with the constants $K_{\rm win}$, $C_J$, $\epsilon_*$ and $\epsilon_0$ of that lemma; the values marked \emph{proposed}, and the majorants of the last row, are the authors' proposed bounds, conditional on a coefficient audit (Remark~\ref{rem:ledger}). The radius is measured after normalization, in operator norm per box. Appendix~\ref{app:notation} lists the notation.}\label{tab:constants}
+\end{table}
+
+\paragraph{Open sums.} Every term of $h(n)$ is a sum of finitely many stencils, each a fixed operator on a few offsets of the box, and the Hamiltonian~\eqref{eq:disordered} is the sum of all their translates. Regrouping these translates changes no operator; we use it to place boundary data (Section~\ref{sec:table}), and we state the identity once.
+
+\begin{lemma}[Regrouping]\label{lem:regroup}
+Write $h(n)=\sum_j s_j$ with $s_j$ supported on a set of offsets $S_j\subset{\{0,\ldots,R-1\}^3}$. Then
+\[
+ H_L(n,v)=\sum_j\sum_{x\in A_L}(s_j)_x+\sum_{x\in A_L}(v_x)_x .
+\]
+For a one-site stencil $s_j=f$ at offset $o$, $\sum_{x\in A_L}f_{x+o}=\sum_{z}\one\{z-o\in A_L\}f_z$. In particular, for the logical coordinate $a$ and a one-site operator $p$, the box term $p_{z}-p_{z+e_a}$ at the centre $z$ sums to $\sum_{b,c\in[0,M]}(p_{(0,b,c)}-p_{(M+1,b,c)})$. All locality estimates below are applied to the regrouped clean terms together with the original anchored disorder terms; in the energy units of Sections~\ref{sec:table}--\ref{sec:spectral}, before normalization, these are the anchored rescaled terms $(\lambda^{-1}v_x)_{x\in A_L}$ of Section~\ref{sec:calibration}. The two decompositions describe the same operator.
+\end{lemma}
+\begin{proof}
+The first identity is linearity of~\eqref{eq:disordered}. The second counts the anchors placing $o$ at $z$. For the third, fix $(b,c)\in[0,M]^2$; the centres $(a,b,c)$ with $a\in[0,M]$ give $\sum_{a=0}^{M}(p_{(a,b,c)}-p_{(a+1,b,c)})$, which telescopes to $p_{(0,b,c)}-p_{(M+1,b,c)}$.
+\end{proof}
+
+The locality lemmas of Section~\ref{sec:locality} accept any bounded finite-range decomposition of a Hamiltonian, with constants depending on the range and the per-site norm sums. Regrouping changes these constants by fixed factors only: a regrouped one-site coefficient is a sum of at most $R^3$ box coefficients.

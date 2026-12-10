@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "operator_convention": {
+    "qubit_occupation": "(I-Z)/2",
+    "box_side": 33,
+    "one_box_offsets": "integer triples [0,32]^3",
+    "physical_centre": "x+(16,16,16)",
+    "price_base": "Pi=2^160*2^(n_q^4)",
+    "normalization": "Pi^-1600",
+    "regrouped_collar_coefficient": "weight * m_L(z) * (1-L_z)"
+  },
+  "owner_templates": [
+    {
+      "slots": "bank_horizontal_link",
+      "owner": "source role and site",
+      "active": "logical valid successor and both endpoints enabled",
+      "inactive_logical": "16*p_i * (1-active) * occupation",
+      "collar_weight": "16*p_i"
+    },
+    {
+      "slots": "bank_copy_link",
+      "owner": "lower endpoint and role",
+      "active": "both consecutive copy vertices enabled",
+      "inactive_logical": "16*p_i * (1-active) * occupation",
+      "collar_weight": "16*p_i"
+    },
+    {
+      "slots": "bank_stop",
+      "owner": "stop role and site",
+      "active": "authorized ordinary stop on assigned face",
+      "active_logical_mass": "p_i * occupation",
+      "inactive_logical": "16*p_i * (1-active) * occupation",
+      "collar_weight": "16*p_i"
+    },
+    {
+      "slots": "plane_link",
+      "owner": "source of positive oriented step per species",
+      "active": "both structural endpoints enabled",
+      "inactive_logical": "16 * (1-active) * occupation",
+      "collar_weight": "16"
+    },
+    {
+      "slots": "shared_reader",
+      "owner": "site",
+      "active_logical_mass": "occupation",
+      "inactive_logical": "none",
+      "collar_weight": "1"
+    },
+    {
+      "slots": "core_or_leaf_sign",
+      "owner": "site and sign species",
+      "active": "logical front with matching printed enable",
+      "inactive_logical": "Pi * (1-active) * occupation",
+      "collar_weight": "Pi"
+    },
+    {
+      "slots": "independent_padding",
+      "owner": "site and unused slot",
+      "all_offset_weight": "1"
+    },
+    {
+      "slots": "centre_or_mode",
+      "owner": "site",
+      "rule": "independent raw pin fields of (3.2)"
+    }
+  ],
+  "logical_terms": {
+    "site_weight": "L_owner",
+    "structural_profile": "per-axis end distances 0 through 6 inclusive or interior",
+    "selector": "tensor product of signed translated interval indicators, shifts at most 7",
+    "stencil_radius": 6,
+    "squares": "owned by horizontal source at lower layer, all four bounding edges required",
+    "triangles": "owned by lexicographically first vertex and orientation, all three edges required",
+    "star": "one term per vertex; multiply coincident signed start and stop factors",
+    "dependency": "occupation reads only affect current local star sign, local final guard, or local source reversal"
+  },
+  "rom_change": false
+}

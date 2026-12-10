@@ -1,0 +1,242 @@
+\appendix
+\section{The instruction tables and their core listings}\label{app:tables}
+The construction is specified by six instruction tables and the stencil table \texttt{stencils.json}, shipped in the folder \texttt{supplement/} of the paper's archive together with the structured source of the macro procedures, the verification program and its expected output, and the two coverage programs of the collar stencils. Table~\ref{tab:files} lists the tables, and Table~\ref{tab:digests} in Appendix~\ref{app:verify} gives the SHA-256 digests of all twelve files. This appendix gives the formats and prints the core listings; Appendix~\ref{app:verify} describes the program that checks them.
+
+\subsection{Format}\label{app:format}
+\paragraph{Job rows.} A row of a job is $(\text{opcode},\text{register},t_0,t_1)$: opcode $0$ is \texttt{NO}, $1$ is \texttt{OK}, $2$ jumps to $t_0$, $3$ increments the register and falls through, $4$ goes to $t_0$ if the register is zero and otherwise decrements it and goes to $t_1$. Registers are numbered in the order of the list \texttt{registers}; the input is $(N,X,Y)$ and the output $(\mathrm{ON},\mathrm{OX},\mathrm{OY})$.
+
+\paragraph{Macro rows.} A procedure has argument names, rows and a map from loop-header rows to source lines. Its rows are \texttt{SET} $x$ $e$; \texttt{BR} $e$ $t$ $f$; \texttt{GO} $t$; \texttt{MOVE} $e_a$ $e_b$; \texttt{CALL} $x$ $p$ $e_1\ldots e_k$; \texttt{RET} $e$; \texttt{FAULT}. An expression is an integer, a name (a local, a constant, one of the flags \texttt{a0}, \texttt{af}, \texttt{b0}, \texttt{bf}, or \texttt{mode}), or a list: \texttt{neg}, \texttt{not}; the binary \texttt{+}, \texttt{-}, \texttt{*}, \texttt{\%}, \texttt{xor} and comparisons; the $n$-ary \texttt{and}, \texttt{or}; and \texttt{lookup} of \texttt{length}$(f)$, \texttt{base}$(f,i)$, \texttt{instr}$(\text{job},pc,\text{col})$ or a fixed array. A constant is an integer, a decimal string, or $[\texttt{pow},b,e]$ for $b^e$. The semantics, including the illegal events that enter the NO drain, are those of Section~\ref{sec:hardware}; the mode word is read at $a=0$ and is zero elsewhere.
+
+\paragraph{From the structured source to the rows.} The source is written in the syntax of a small imperative language. An assignment from a procedure call becomes \texttt{CALL}, any other assignment \texttt{SET}; \texttt{while} $e$ becomes a header \texttt{BR} $e$ to the body or past the loop, the body, and \texttt{GO} to the header, with \texttt{break} a \texttt{GO} past the loop; \texttt{if} becomes \texttt{BR} with an optional \texttt{GO} over the \texttt{else} block; \texttt{return} is \texttt{RET}, \texttt{step}$(d_a,d_b)$ is \texttt{MOVE} and \texttt{fail}$()$ is \texttt{FAULT}; every procedure ends with one \texttt{FAULT}. The verification program compiles the source by these rules and obtains the $22$ procedures of the table exactly.
+
+\subsection{The counter machine}
+Table~\ref{tab:contracts} states the contracts of the primitives on a normal entry; the listing below prints four of them. The verification program checks every contract exhaustively on $M=6$ and $M=11$.
+
+\par\smallskip\noindent\begin{minipage}[t]{.48\textwidth}\scriptsize
+\begin{verbatim}
+def mul(f):
+    if not b0 or f<1:
+        fail()
+    while not a0:
+        step(-1,0)
+        i=0
+        while i<f:
+            if bf:
+                while i>0:
+                    step(0,-1)
+                    i=i-1
+                step(1,0)
+                while not b0:
+                    if f<1:
+                        fail()
+                    step(0,-1)
+                    j=f-1
+                    while j>0:
+                        step(0,-1)
+                        j=j-1
+                    step(1,0)
+                return 0
+            step(0,1)
+            i=i+1
+    while not b0:
+        step(1,-1)
+    return 1
+\end{verbatim}
+\end{minipage}\hfill\begin{minipage}[t]{.48\textwidth}\scriptsize
+\begin{verbatim}
+def quot(f):
+    if f<1 or not b0:
+        fail()
+    rem=0
+    while not a0:
+        step(-1,0)
+        rem=rem+1
+        if rem==f:
+            step(0,1)
+            rem=0
+    while not b0:
+        step(1,-1)
+    return rem
+
+def exact(f):
+    rem=quot(f)
+    if rem==0:
+        return 1
+    ok=mul(f)
+    if not ok:
+        fail()
+    ok=add(rem)
+    if not ok:
+        fail()
+    return 0
+\end{verbatim}
+\end{minipage}\par\vspace{\baselineskip}
+\noindent\begin{minipage}[t]{.48\textwidth}\scriptsize
+\begin{verbatim}
+def exchange(old,new):
+    while 1:
+        if a0 or old<2 or new<1 or new%old==0:
+            fail()
+        ok=exact(old)
+        if not ok:
+            return 1
+        ok=mul(new)
+        if not ok:
+            fail()
+\end{verbatim}
+\end{minipage}\par\smallskip
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.29\textwidth}>{\raggedright\arraybackslash}p{.64\textwidth}@{}}
+\toprule
+File & Contents \\
+\midrule
+\texttt{repair-program.json} & the job ROM: $534$ jobs, $86\,069$ numbered instructions, $29$ registers, $265$ edge colours \\
+\texttt{repair-macros.json} & $22$ procedures with $387$ rows and $34$ loop headers; constants, arrays, job list \\
+\texttt{repair-banks.json} & $1347$ banks: procedure, arguments, source, endpoint, faces; mode pin; reader hardware \\
+\texttt{repair-bounds.json} & the explicit constants of Table~\ref{tab:constants} and the proposed bounds of Remark~\ref{rem:ledger}, as integer expressions \\
+\texttt{printer-program.json} & the finite-stage interpreter of Section~\ref{sec:density}, inlined in the \texttt{hard} job \\
+\texttt{printer-macros.json} & the same interpreter expanded into unit-move macros for a single-base counter; not used by the construction \\
+\texttt{repair-macros-}\allowbreak\texttt{source.txt} & the structured source of the $22$ procedures \\
+\texttt{stencils.json} & the owner convention, the logical pins and the collar weights of every slot species, and the interval expansion of the logical templates, valid for $M\ge13$ (Section~\ref{sec:owners}); the job ROM is unchanged by it \\
+\bottomrule
+\end{tabular}
+\caption{The shipped tables. In \texttt{repair-bounds.json} the radius and the curvature majorant are the proposed values of Remark~\ref{rem:ledger}; the theorems use only their existence (Lemma~\ref{lem:majorants}).}\label{tab:files}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.25\textwidth}>{\raggedright\arraybackslash}p{.67\textwidth}@{}}
+\toprule
+Procedure & Contract at $(a,b)$ \\
+\midrule
+\texttt{add}$(k)$, \texttt{minus}$(k)$ & $a\mapsto a\pm k$ and return $1$ if the result lies in $[0,M]$; otherwise return $0$ with $a$ unchanged \\ \addlinespace
+\texttt{mul}$(f)$ & needs $b=0$, $f\ge1$; $a\mapsto af$ and return $1$ if $af\le M$, otherwise return $0$ with $a$ unchanged; $b=0$ at the end \\ \addlinespace
+\texttt{quot}$(f)$ & needs $b=0$, $f\ge1$; $a\mapsto\lfloor a/f\rfloor$, return $a\bmod f$ \\ \addlinespace
+\texttt{exact}$(f)$, \texttt{divides}$(f)$ & return $\one\{f\mid a\}$; \texttt{exact} divides on success and restores otherwise, \texttt{divides} always restores \\ \addlinespace
+\texttt{sat}$(f)$ & needs $a\ge1$, $f\ge2$; multiply by $f$ to the last success \\ \addlinespace
+\texttt{exchange}$(o,n)$ & needs $a\ge1$, $o\ge2$, $n\ge1$, $o\nmid n$; while $o\mid a$ replace a factor $o$ by $n$, faulting on overflow \\ \addlinespace
+\texttt{capshift}$(f,s)$ & needs $b=0$, $f\ge1$, $s=\pm1$; $a\mapsto a+s\lfloor M/f\rfloor$, faulting at a face \\ \addlinespace
+\texttt{drain}, \texttt{same} & $b\mapsto0$; \texttt{same} needs $b=0$ and returns $1$ \\ \addlinespace
+\texttt{nest}, \texttt{cumulative}, \texttt{has} & the counting tests of Lemma~\ref{lem:has} \\ \addlinespace
+\texttt{snap}, \texttt{upward}, \texttt{downward} & the replacement of Lemma~\ref{lem:snap}(b); \texttt{upward} needs $\nu_1<\nu_2$, \texttt{downward} $\nu_1>\nu_2$ \\ \addlinespace
+\texttt{raw}, \texttt{compress} & the precursor test and the compression of Lemma~\ref{lem:cone} \\ \addlinespace
+\texttt{virtual} & Lemma~\ref{lem:virtual}(2): $d,d'\le M^{1/8}$ and $k(\max(d,d'))>L_{\rm snap}$; only $k(d)>L_{\rm snap}$ on rejection \\ \addlinespace
+\texttt{project}, \texttt{walk} & equation~\eqref{eq:projection}, Lemma~\ref{lem:fetch} \\
+\bottomrule
+\end{tabular}
+\caption{Contracts of the $22$ procedures on a normal entry.}\label{tab:contracts}
+\end{table}
+
+
+\subsection{The walk}
+Table~\ref{tab:walk} prints the procedure \texttt{walk} row by row as it stands in \texttt{repair-macros.json}. From the key $\kappa$ it executes exactly $6\kappa+5$ rows (Lemma~\ref{lem:fetch}). The four walk banks are \texttt{choice}$\omega$ with argument $\omega=0,1,2,3$ and sources \texttt{zero}, \texttt{active}, \texttt{half}, \texttt{hard}, all on the back face; the front transfer \texttt{data} has source $\texttt{choice0}\vee\cdots\vee\texttt{choice3}$.
+
+\begin{table}[!ht]
+\centering\small
+\begin{tabular}{@{}rl>{\raggedright\arraybackslash}p{.5\textwidth}@{}}
+\toprule
+Row & Instruction & Effect \\
+\midrule
+0 & \texttt{BR (not b0) 1 2} & fault unless $b=0$ \\
+1 & \texttt{FAULT} & \\
+2 & \texttt{BR (not a0) 3 5} & loop header: until $a=0$ \\
+3 & \texttt{MOVE (neg 1) 1} & $(a,b)\mapsto(a-1,b+1)$ \\
+4 & \texttt{GO 2} & \\
+5 & \texttt{SET chosen mode} & read the mode word (only mode read of the tables) \\
+6 & \texttt{BR (not b0) 7 9} & loop header: until $b=0$ \\
+7 & \texttt{MOVE 1 (neg 1)} & $(a,b)\mapsto(a+1,b-1)$ \\
+8 & \texttt{GO 6} & \\
+9 & \texttt{RET (== chosen wanted)} & YES exactly when the mode is the wanted one \\
+10 & \texttt{FAULT} & \\
+\bottomrule
+\end{tabular}
+\caption{The procedure \texttt{walk}$(\texttt{wanted})$.}\label{tab:walk}
+\end{table}
+
+\subsection{The square-root data bit and reader selection}\label{app:sqrt}
+The job programs are built from the following macros, each of which expands into \texttt{INC}, \texttt{DEC} and \texttt{JUMP} rows; \texttt{tmp}, \texttt{v}, \texttt{w}, \texttt{work} are scratch registers.
+
+{\scriptsize
+\begin{verbatim}
+zeros(r,z,nz)      if r=0 goto z else goto nz           (r unchanged)
+move(r,outs)       while r>0: r-=1; d+=1 for each d in outs
+copy(r,d)          d:=0; move(r,[d,tmp]); move(tmp,[r])
+sub(d,s)           while s>0: s-=1; if d=0 goto no; d-=1
+cmp(p,q,lt,eq,gt)  compare copies of p and q by paired decrements
+divmod(s,o,k,ex)   o := s div k (s consumed); goto ex[s mod k]
+output             ON:=copy N; OX:=copy X; OY:=copy Y; OK
+
+chart:   zeros(N,no,c1); c1: cmp(X,N,c2,no,no); c2: cmp(Y,N,c3,no,no); c3:
+root(sq,short):    rem:=copy N; odd:=1
+  outer: if rem=0 goto sq
+  inner: if odd=0 goto end; odd-=1
+         if rem=0 goto short; rem-=1; saved+=1; goto inner
+  end:   move(saved,[odd]); odd+=2; I+=1; goto outer
+reader:  chart; root(sq,short); short: goto no
+         sq: zeros(X,no,x1); x1: zeros(Y,no,y1); y1: output
+half:    chart; root(r,r); r: divmod(I,qq,2,[no,take]); take: output
+hard:    chart; root(r,r); r: F:=copy I; run printer-program.json from prep,
+         each timed row first DEC F (zero: goto no); YES: output; NO: no
+\end{verbatim}
+}\noindent
+After \texttt{root}, $I=\lfloor\sqrt n\rfloor$, since $I$ counts the completed batches of $1,3,5,\ldots$ units and $1+3+\cdots+(2I-1)=I^2$; the exit \texttt{sq} is taken exactly when $n$ is a perfect square. The jobs have $81$ (\texttt{chart}), $112$ (\texttt{reader}), $111$ (\texttt{half}) and $241$ (\texttt{hard}) rows; the edge jobs have between $102$ and $217$. On every input with $1\le n\le16$ and $0\le x,y\le n+1$ every job stops within $430(n+x+y)$ instructions, and at $n=i^2$, $1\le i\le63$, the \texttt{hard} job stops within $94n$ (Appendix~\ref{app:verify}); in general the budget $C(n+x+y)$ of Lemma~\ref{lem:virtual}(1) suffices, by the macro costs and the job items listed in its proof. The interpreter inlined in \texttt{hard} counts its stage fuel $F$ in timed interpreter rows, including the decoding rows, not in simulated program instructions (Section~\ref{sec:density}).
+
+\needlines{10\baselineskip}
+\subsection{Projection and equality banks}\label{app:project}
+{\scriptsize
+\begin{verbatim}
+def project(j):                      bank pt<j>:      project(j), source occ(reader), back
+    if j>2 or not b0:                bank leaf<j>:    same, source occ(pt<j>), front
+        fail()                       bank eq_leaf<j>: project(j), signed stars at the front:
+    ok=mul(P)                          source   occ(reader_front) and minus(core)
+    if not ok:                         endpoint occ(leaf<j>) and minus(leaf<j>)
+        return 0
+    ok=add(1)                        bank eq_<colour>: virtual(<colour>F), signed stars:
+    if not ok:                         source   occ(tail_<colour>) and minus(core)
+        return 0                       endpoint occ(head_<colour>) and minus(core)
+    z=sat(G)
+    z=capshift(G,-1)                 tail_<colour>: same, source occ(returned_<colour>)
+    z=quot(JJ)                       head_<colour>: same, source
+    ok=mul(H)                          occ(propose_<colour>) and occ(active)
+    if not ok:
+        return 0
+    ok=add(1+j*H)
+    if not ok:
+        return 0
+    z=sat(F)
+    z=exchange(F,B)
+    z=quot(10)
+    z=capshift(3,1)
+    return 1
+\end{verbatim}
+}\noindent
+Here $H=c_H=1430$ and \texttt{JJ}${}=14\,300$. An equality bank has no authorized occupation: its component is neutral exactly when the two signs agree (Lemma~\ref{lem:banks}).
+
+\subsection{Loops and their ranks}
+Table~\ref{tab:loops} lists the $34$ loop headers of the macro table with the rank of each loop, in the order of the headers in \texttt{repair-macros.json}; these are the finite ingredients of the proof of Lemma~\ref{lem:termination}. A sign $+$ or $-$ means that the quantity increases or decreases strictly on every completed repeat; the bound of an index is given in parentheses. For each header the certificate is checked on the listing as described in that proof: retain the rows that are reachable from the header and can reach it again, mark the rows with a strict change of the rank, check that no retained row changes it in the opposite direction, and check that deleting the marked rows breaks every return to the header; a call is used through its normal-entry contract. The verification program checks that these are exactly the back-edge targets and that every cycle passes one of them; the ranks themselves are read from the listing.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.17\textwidth}>{\raggedright\arraybackslash}p{.22\textwidth}>{\raggedright\arraybackslash}p{.52\textwidth}@{}}
+\toprule
+Procedure & Header rows & Ranks, in header order \\
+\midrule
+\texttt{add}, \texttt{minus} & 1, 3 & \mbox{$i+$ ($i<k$)}, $i-$ in each; the first loop also moves $a$ towards a face \\ \addlinespace
+\texttt{mul} & 2, 5, 7, 12, 17, 28 & $a-$, \mbox{$i+$ ($i<f$)}, $i-$, $b-$, $j-$, $b-$ \\ \addlinespace
+\texttt{quot} & 3, 10 & $a-$, $b-$ \\ \addlinespace
+\texttt{sat} & 0 & $a+$: $a$ is multiplied by $f\ge2$ within $[1,M]$ \\ \addlinespace
+\texttt{exchange} & 0 & $a$ is multiplied by the fixed ratio $n/o\ne1$ within $[1,M]$ \\ \addlinespace
+\texttt{capshift} & 2, 6 & $b+$, $b-$ \\ \addlinespace
+\texttt{drain} & 0 & $b-$ \\ \addlinespace
+\texttt{nest} & 14 & $a+$: $a$ is multiplied by $p\ge2$ after a restoring call \\ \addlinespace
+\texttt{compress} & 13 & $a+$ (\texttt{has} restores $a$) \\ \addlinespace
+\texttt{snap} & 14, 19 & \mbox{$i+$ ($i<w$)}, \mbox{$i+$ ($i\le2w$)} \\ \addlinespace
+\texttt{raw} & 3, 13, 20, 21 & \mbox{$i+$ ($i<38$)}, \mbox{$i+$ ($i<3$)}, \mbox{$i+$ ($i<2$)}, $a-$: $a$ is divided by a side prime \\ \addlinespace
+\texttt{virtual} & 3, 5, 14, 41, 43, 52, 54 & \mbox{$i+$ ($i<3$)}, \mbox{$a+$ (\texttt{upward})}, $a+$, \mbox{$i+$ ($i<27$)}, $a+$, \mbox{$i+$ ($i<3$)}, \mbox{$a-$ (\texttt{downward})} \\ \addlinespace
+\texttt{walk} & 2, 6 & $a-$, $b-$ \\
+\bottomrule
+\end{tabular}
+\caption{The $34$ loop headers and their ranks. The directions of \texttt{upward} and \texttt{downward} are strict on every return from a normal entry above the numerical collar $L_{\rm snap}=2^{2^{30}}$, including spurious returns, by Lemma~\ref{lem:snap}(b); \texttt{snap} faults at every key $\kappa\le L_{\rm snap}$. The phases of \texttt{virtual} never go back.}\label{tab:loops}
+\end{table}
