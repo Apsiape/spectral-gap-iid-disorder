@@ -1,6 +1,6 @@
 # Undecidability of the spectral gap survives every small iid random disorder in three dimensions
 
-Seth Douglas and Nidhal Mghirbi. Preprint, version 1.0.0, December 2026. [Archive DOI](https://doi.org/10.5281/zenodo.25026450) (all versions).
+Seth Douglas and Nidhal Mghirbi. Preprint, version 1.0.0, December 2026. [Archive DOI](https://doi.org/10.5281/zenodo.25026450) (all versions); version 1.0.0: [10.5281/zenodo.25026451](https://doi.org/10.5281/zenodo.25026451).
 
 ## Abstract
 
@@ -67,6 +67,6 @@ The language models Claude Opus 5.5, Claude Fable 5.2, GPT-6.2 Sol and GPT-6.2 A
 
 ## Citation and license
 
-Douglas, Seth, and Nidhal Mghirbi (2026). *Undecidability of the spectral gap survives every small iid random disorder in three dimensions*. Version 1.0.0. Zenodo. [Citation metadata](CITATION.cff)
+Douglas, Seth, and Nidhal Mghirbi (2026). *Undecidability of the spectral gap survives every small iid random disorder in three dimensions*. Version 1.0.0. Zenodo. https://doi.org/10.5281/zenodo.25026451. [Citation metadata](CITATION.cff)
 
 The paper, the documentation and the tables of `supplement/` are licensed under CC BY 4.0. The build script and the contents of `supplement/programs/` are available under MIT or Apache-2.0, at your option. [Licensing details](RIGHTS.md)
